@@ -17,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import cz.acidflash.app.core.Backup
+import cz.acidflash.app.core.BackupHistory
+import cz.acidflash.app.core.BackupHistoryEntry
 import cz.acidflash.app.core.PairingStore
 import cz.acidflash.app.core.PcClient
 import cz.acidflash.app.core.Section
@@ -83,20 +85,36 @@ fun BackupScreen(phase: Float) {
                                 ),
                             ) { msg -> scope.launch { status = msg } }
                         }
+                        lastBackup?.let { file ->
+                            BackupHistory.add(
+                                context,
+                                BackupHistoryEntry(
+                                    System.currentTimeMillis(), file.name,
+                                    file.length(), "Ruční záloha", "vytvořeno v telefonu",
+                                ),
+                            )
+                        }
                         status = "Záloha hotová: ${lastBackup?.name}"
                     } catch (e: Exception) {
                         status = "Chyba zálohy: ${e.message}"
                     }
                 }
             }
-            val pcs = remember { PairingStore.list(context) }
-            if (lastBackup != null && pcs.isNotEmpty()) {
-                AcidButton(Section.BACKUP, phase, "Odeslat zálohu do PC (${pcs.first().name})") {
+            val activePc = remember { PairingStore.active(context) }
+            if (lastBackup != null && activePc != null) {
+                AcidButton(Section.BACKUP, phase, "Odeslat zálohu do PC (${activePc.name})") {
                     scope.launch {
                         status = try {
                             val result = withContext(Dispatchers.IO) {
-                                PcClient(pcs.first()).uploadBackup(lastBackup!!)
+                                PcClient(activePc).uploadBackup(lastBackup!!)
                             }
+                            BackupHistory.add(
+                                context,
+                                BackupHistoryEntry(
+                                    System.currentTimeMillis(), lastBackup!!.name,
+                                    lastBackup!!.length(), "PC ${activePc.name}", "odesláno",
+                                ),
+                            )
                             "Odesláno do PC: $result"
                         } catch (e: Exception) {
                             "Odeslání selhalo: ${e.message}"
