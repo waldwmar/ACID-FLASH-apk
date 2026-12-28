@@ -60,16 +60,53 @@ object Shell {
         if (shizukuRunning() && !shizukuGranted()) Shizuku.requestPermission(requestCode)
     }
 
-    /** Příkaz přes Shizuku (shell oprávnění bez rootu). */
+    /**
+     * Příkaz přes Shizuku (shell oprávnění bez rootu).
+     *
+     * Veřejné Shizuku API (13.x) nenabízí přímé spuštění procesu –
+     * `Shizuku.newProcess` je privátní, oficiální cesta je UserService.
+     * Pro jednoduchý shell příkaz proto metodu voláme reflexí (stejný
+     * postup používají např. aShell a další Shizuku terminály); když
+     * reflexe v dané verzi Shizuku selže, vrátíme srozumitelnou hlášku
+     * místo pádu aplikace.
+     */
     fun runShizuku(command: String): Result {
         if (!shizukuGranted()) return Result(-1, "Shizuku neběží nebo není povolené.")
         return try {
-            val process = Shizuku.newProcess(arrayOf("sh", "-c", command), null, null)
-            val output = process.inputStream.bufferedReader().readText() +
-                process.errorStream.bufferedReader().readText()
-            Result(process.waitFor(), output.trim())
+            val newProcess = Shizuku::class.java.getDeclaredMethod(
+                "newProcess",
+                Array<String>::class.java,
+                Array<String>::class.java,
+                String::class.java,
+            ).apply { isAccessible = true }
+            val process = newProcess.invoke(
+                null,
+                arrayOf<Any?>(arrayOf("sh", "-c", command), null, null),
+            ) as Process
+            // stdin zavřít, aby příkaz nečekal na vstup; stdout a stderr
+            // číst souběžně, jinak hrozí deadlock při plném bufferu.
+            runCatching { process.outputStream.close() }
+            val stdout = StringBuilder()
+            val stderr = StringBuilder()
+            val outThread = Thread {
+                runCatching { stdout.append(process.inputStream.bufferedReader().readText()) }
+            }
+            val errThread = Thread {
+                runCatching { stderr.append(process.errorStream.bufferedReader().readText()) }
+            }
+            outThread.start()
+            errThread.start()
+            val code = process.waitFor()
+            outThread.join()
+            errThread.join()
+            Result(code, (stdout.toString() + stderr.toString()).trim())
         } catch (e: Exception) {
-            Result(-1, "Shizuku chyba: ${e.message}")
+            val cause = (e as? java.lang.reflect.InvocationTargetException)?.targetException ?: e
+            Result(
+                -1,
+                "Shizuku shell se nepodařilo spustit (${cause.message}). " +
+                    "Zkus příkaz přes root, nebo Shizuku restartuj a znovu povol.",
+            )
         }
     }
 
