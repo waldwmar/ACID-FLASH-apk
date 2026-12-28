@@ -39,9 +39,10 @@ enum class Section(val title: String, val hue: Float) {
     SERVICE("Servis", 200f),
 }
 
-/** Barva sekce s plynule se posouvajícím odstínem (barevný cyklus). */
+/** Pevná barva sekce – střídání odstínů bylo odstraněno jako na desktopu. */
+@Suppress("UNUSED_PARAMETER")
 fun sectionColor(section: Section, phase: Float): Color =
-    Color.hsv((section.hue + phase) % 360f, 0.85f, 1.0f)
+    Color.hsv(section.hue, 0.85f, 1.0f)
 
 val AcidFont = FontFamily(
     Font(R.font.jetbrains_mono_regular, FontWeight.Normal),
@@ -75,24 +76,11 @@ class Prefs(context: Context) {
     var rainMode: RainMode
         get() = RainMode.valueOf(sp.getString("rain", RainMode.ANIMATED.name)!!)
         set(v) = sp.edit().putString("rain", v.name).apply()
-    var colorCycle: Boolean
-        get() = sp.getBoolean("cycle", true)
-        set(v) = sp.edit().putBoolean("cycle", v).apply()
 }
 
-/** Fáze barevného cyklu (stupně), posouvá se pomalu jako na desktopu. */
+/** Střídání odstínů odstraněno – fáze je vždy 0 (pevné barvy). */
 @Composable
-fun rememberHuePhase(enabled: Boolean): Float {
-    var phase by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(enabled) {
-        if (!enabled) return@LaunchedEffect
-        while (true) {
-            delay(120)
-            phase = (phase + 0.35f) % 360f
-        }
-    }
-    return phase
-}
+fun rememberHuePhase(enabled: Boolean): Float = 0f
 
 private const val GLYPHS = "アイウエオカキクケコサシスセソタチツテト0123456789ABCDEF<>/\\|=+*"
 
@@ -122,7 +110,7 @@ fun MatrixRain(mode: RainMode, phase: Float, modifier: Modifier = Modifier) {
                 if (dist < 0 || dist > 12) continue
                 val alpha = (1f - dist / 12f) * 0.34f
                 val glyph = GLYPHS[((i * 31 + r * 17 + (tick / 3).toInt()) % GLYPHS.length + GLYPHS.length) % GLYPHS.length]
-                val hue = (145f + phase + sin(i.toFloat()) * 18f + 360f) % 360f
+                val hue = (145f + sin(i.toFloat()) * 18f + 360f) % 360f
                 drawText(
                     textMeasurer = measurer,
                     text = glyph.toString(),
