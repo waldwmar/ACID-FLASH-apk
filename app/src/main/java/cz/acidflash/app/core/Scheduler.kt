@@ -33,12 +33,13 @@ data class BackupSchedule(
     val calls: Boolean = true,
     val apps: Boolean = true,
     val files: Boolean = false,
+    val wifiOnly: Boolean = false,
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("enabled", enabled).put("hour", hour).put("minute", minute)
         .put("days", daysMask).put("target", target.name)
         .put("contacts", contacts).put("sms", sms).put("calls", calls)
-        .put("apps", apps).put("files", files)
+        .put("apps", apps).put("files", files).put("wifiOnly", wifiOnly)
 
     companion object {
         fun fromJson(o: JSONObject) = BackupSchedule(
@@ -53,6 +54,7 @@ data class BackupSchedule(
             calls = o.optBoolean("calls", true),
             apps = o.optBoolean("apps", true),
             files = o.optBoolean("files", false),
+            wifiOnly = o.optBoolean("wifiOnly", false),
         )
     }
 }
@@ -234,6 +236,13 @@ class ScheduleReceiver : BroadcastReceiver() {
     }
 
     private fun runScheduledBackup(context: Context, schedule: BackupSchedule) {
+        if (schedule.wifiOnly && !TransferTools.onWifi(context)) {
+            Notifications.operation(
+                context, "Plánovaná záloha přeskočena",
+                "Bezdrátová záloha je nastavená jen na Wi-Fi a telefon na Wi-Fi není.",
+            )
+            return
+        }
         Notifications.operation(context, "Plánovaná záloha", "Vytvářím zálohu…", 10)
         try {
             val file = Backup.create(
