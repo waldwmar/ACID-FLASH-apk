@@ -57,10 +57,32 @@ object PairingStore {
     fun add(context: Context, pc: PairedPc) {
         val current = list(context).filterNot { it.host == pc.host && it.port == pc.port }
         save(context, current + pc)
+        if (activeKey(context) == null) setActive(context, pc)
     }
 
-    fun remove(context: Context, pc: PairedPc) =
+    fun remove(context: Context, pc: PairedPc) {
         save(context, list(context).filterNot { it.host == pc.host && it.port == pc.port })
+        if (activeKey(context) == key(pc)) {
+            prefs(context).edit().remove("active").apply()
+        }
+    }
+
+    private fun key(pc: PairedPc) = "${pc.host}:${pc.port}"
+
+    private fun activeKey(context: Context): String? =
+        prefs(context).getString("active", null)
+
+    /** Aktivní PC pro zálohy a vzdálené operace (výchozí první spárované). */
+    fun active(context: Context): PairedPc? {
+        val pcs = list(context)
+        return pcs.firstOrNull { key(it) == activeKey(context) } ?: pcs.firstOrNull()
+    }
+
+    fun setActive(context: Context, pc: PairedPc) =
+        prefs(context).edit().putString("active", key(pc)).apply()
+
+    fun isActive(context: Context, pc: PairedPc): Boolean =
+        active(context)?.let { key(it) == key(pc) } == true
 
     private fun save(context: Context, pcs: List<PairedPc>) {
         val arr = JSONArray()
@@ -77,9 +99,9 @@ object PairingStore {
 }
 
 /** Klient desktopového párovacího serveru (HTTP v místní síti, token v hlavičce). */
-class PcClient(private val pc: PairedPc) {
+class PcClient(val pc: PairedPc) {
 
-    private fun request(path: String, method: String = "GET", body: JSONObject? = null): JSONObject {
+    fun request(path: String, method: String = "GET", body: JSONObject? = null): JSONObject {
         val conn = URL(pc.baseUrl + path).openConnection() as HttpURLConnection
         conn.requestMethod = method
         conn.connectTimeout = 5000

@@ -35,6 +35,8 @@ enum class Section(val title: String, val hue: Float) {
     TOOLS("Nástroje", 32f),
     CATALOGS("Katalogy", 265f),
     PC("PC", 330f),
+    EXPERT("Expert", 55f),
+    SERVICE("Servis", 200f),
 }
 
 /** Barva sekce s plynule se posouvajícím odstínem (barevný cyklus). */
