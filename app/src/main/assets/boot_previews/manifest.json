@@ -1,0 +1,461 @@
+{
+  "version": 1,
+  "generated_by": "scripts/build_boot_animations.py",
+  "canvas": [
+    720,
+    720
+  ],
+  "fps": 30,
+  "animations": [
+    {
+      "id": "acid_flash_logo",
+      "name": "Logo ACID FLASH",
+      "description": "Nápis ACID FLASH s animovaným podtržením a jemnou září.",
+      "file": "acid_flash_logo.zip",
+      "preview": "acid_flash_logo_preview.gif",
+      "colors": [
+        "green",
+        "#9be564"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 892696,
+      "sha256": "80c3004d729b7db2064890459579984dce7130d4b3e1eb017ab52f4e5c056806"
+    },
+    {
+      "id": "pulse_circle",
+      "name": "Pulzující kruh",
+      "description": "Kruh, který klidně dýchá a pulzuje.",
+      "file": "pulse_circle.zip",
+      "preview": "pulse_circle_preview.gif",
+      "colors": [
+        "teal",
+        "#41c7b9"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 975400,
+      "sha256": "250f1e3c85d68e6fb9b0dac6b4c2c105220fa30c868c1aefeb98ab676281aa88"
+    },
+    {
+      "id": "spinner_arc",
+      "name": "Rotující oblouk",
+      "description": "Klasický načítací spinner z rotujícího oblouku.",
+      "file": "spinner_arc.zip",
+      "preview": "spinner_arc_preview.gif",
+      "colors": [
+        "green",
+        "#9be564"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 432336,
+      "sha256": "a7e1d9802f8cee66b3c18a0d02be3a5f1394e1c60b7a7ac180ff5256e9908c6d"
+    },
+    {
+      "id": "gradient_wave",
+      "name": "Gradientní vlna",
+      "description": "Barevná vlna přelévající se přes obrazovku.",
+      "file": "gradient_wave.zip",
+      "preview": "gradient_wave_preview.gif",
+      "colors": [
+        "teal",
+        "#41c7b9"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 371356,
+      "sha256": "f250dcabdf994a1f677b0ceddcb48c1002687628ad84b208f9460f07b366fd94"
+    },
+    {
+      "id": "particles",
+      "name": "Částice",
+      "description": "Stoupající světelné částice jako jiskry.",
+      "file": "particles.zip",
+      "preview": "particles_preview.gif",
+      "colors": [
+        "white",
+        "#f2f5f7"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 1168756,
+      "sha256": "2fad84d36302d284df6cd2e91eb7523d04dddc2dc90b5a20017369f44f65a151"
+    },
+    {
+      "id": "wave",
+      "name": "Vlna",
+      "description": "Sinusová vlna kreslená světelnou čarou.",
+      "file": "wave.zip",
+      "preview": "wave_preview.gif",
+      "colors": [
+        "blue",
+        "#4da3ff"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 719816,
+      "sha256": "0a7a510ffed608ce9195ef8bdb1eec1ae2ceb870d80440b19b1f5232da183b24"
+    },
+    {
+      "id": "progress_bar",
+      "name": "Progress bar",
+      "description": "Pruh, který se plní a pak plynule zmizí.",
+      "file": "progress_bar.zip",
+      "preview": "progress_bar_preview.gif",
+      "colors": [
+        "green",
+        "#9be564"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 291616,
+      "sha256": "8b2cd236b56dbc4b2d4a757277198565620282740366bcf196d11b0630ef2c7d"
+    },
+    {
+      "id": "minimal_dot",
+      "name": "Minimalistický bod",
+      "description": "Jediný bod, který se rozsvěcí a zhasíná.",
+      "file": "minimal_dot.zip",
+      "preview": "minimal_dot_preview.gif",
+      "colors": [
+        "white",
+        "#f2f5f7"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 190747,
+      "sha256": "3d25def62b3d78765b79aa02f7a62f30ddb604f98cb7ae0cd1147b83e892e4d2"
+    },
+    {
+      "id": "ripple_circles",
+      "name": "Kruhy na vodě",
+      "description": "Rozšiřující se kruhy jako vlnky na hladině.",
+      "file": "ripple_circles.zip",
+      "preview": "ripple_circles_preview.gif",
+      "colors": [
+        "teal",
+        "#41c7b9"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 706651,
+      "sha256": "cd7bff775d650e685bb57d9e167f17daab36427dbda714e11c0e0e3a026c3e3c"
+    },
+    {
+      "id": "neon_grid",
+      "name": "Neonová mřížka",
+      "description": "Retro neonová mřížka posouvající se do dálky.",
+      "file": "neon_grid.zip",
+      "preview": "neon_grid_preview.gif",
+      "colors": [
+        "green",
+        "#9be564"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 1223167,
+      "sha256": "4afa4fa1ae15e0bb53d11a5f1c6659e8a6a354803326f5d95cf9a2fd068a452f"
+    },
+    {
+      "id": "equalizer",
+      "name": "Ekvalizér",
+      "description": "Sloupce ekvalizéru tančící v rytmu.",
+      "file": "equalizer.zip",
+      "preview": "equalizer_preview.gif",
+      "colors": [
+        "blue",
+        "#4da3ff"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 296885,
+      "sha256": "cc3077829cb3558c27eefe45de259a314c69208ff0176e59f608b91f78f28152"
+    },
+    {
+      "id": "orbit_dots",
+      "name": "Obíhající body",
+      "description": "Body obíhající kolem středu jako elektrony.",
+      "file": "orbit_dots.zip",
+      "preview": "orbit_dots_preview.gif",
+      "colors": [
+        "teal",
+        "#41c7b9"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 687487,
+      "sha256": "cda73dc123196ee1bb3c86779ef0c78371ab5b38ab3979c3bc72e21a3260d8a9"
+    },
+    {
+      "id": "matrix_rain",
+      "name": "Matrix rain",
+      "description": "Padající zelené znaky v několika vrstvách hloubky, jasné hlavy a slábnoucí stopy.",
+      "file": "matrix_rain.zip",
+      "preview": "matrix_rain_preview.gif",
+      "colors": [
+        "green",
+        "#9be564"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 1738023,
+      "sha256": "83a36653ed2cdda0b0f2d2915701c0226194bcf911a0a72502f14548eb9c83dd"
+    },
+    {
+      "id": "pentagram",
+      "name": "Pentagram",
+      "description": "Obrácený pentagram v kruhu, který obkresluje světelná stopa.",
+      "file": "pentagram.zip",
+      "preview": "pentagram_preview.gif",
+      "colors": [
+        "red",
+        "#e63946"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 1796755,
+      "sha256": "8e760c42be86fe8be3ee47b3543e9da90cd96e8e6d424d9ceaac6a2290ca376a"
+    },
+    {
+      "id": "occult_sigil",
+      "name": "Temný sigil",
+      "description": "Kozlí hlava v kruhu se svícemi a rudou září.",
+      "file": "occult_sigil.zip",
+      "preview": "occult_sigil_preview.gif",
+      "colors": [
+        "red",
+        "#e63946"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 1486676,
+      "sha256": "a00b5b793c26cea66e81099f7298a928025cdc8c00ffd45857d5b3bfb7457fad"
+    },
+    {
+      "id": "scorpion_harpoon",
+      "name": "Scorpion: Get over here!",
+      "description": "Ninja silueta vrhá řetěz s harpunou přes obrazovku. Vlastní kresba, žádné herní assety.",
+      "file": "scorpion_harpoon.zip",
+      "preview": "scorpion_harpoon_preview.gif",
+      "colors": [
+        "yellow",
+        "#ffc61a"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 903233,
+      "sha256": "2c21f1c4618173e4e41017186ad393039b9423f46dca270d61aab34982775045"
+    },
+    {
+      "id": "apple_style",
+      "name": "Jablko (styl Apple)",
+      "description": "Minimalistické bílé jablko na černém pozadí. Neoficiální animace ve stylu, ne oficiální Apple asset.",
+      "file": "apple_style.zip",
+      "preview": "apple_style_preview.gif",
+      "colors": [
+        "white",
+        "#f2f5f7"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 654460,
+      "sha256": "8e0d7bc40f4e2697dcda69bb37eb74a59f983f9d33c5ff6e79d22913fc38849a"
+    },
+    {
+      "id": "xbox",
+      "name": "Xbox (inspirováno konzolí)",
+      "description": "Zelené X se září a nápisem XBOX. Neoficiální animace inspirovaná konzolí, vlastní kresba, ne oficiální asset Microsoftu.",
+      "file": "xbox.zip",
+      "preview": "xbox_preview.gif",
+      "colors": [
+        "green",
+        "#9be564"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 1032990,
+      "sha256": "d5c2c1c374339c4a3f9e29a21f98ee7961640a7edd0db61f5d83965d94ed33cb"
+    },
+    {
+      "id": "xbox_360",
+      "name": "Xbox 360 (inspirováno konzolí)",
+      "description": "Tekutý zelený kruh na světlém pozadí s nápisem Xbox 360. Neoficiální animace inspirovaná konzolí, vlastní kresba, ne oficiální asset Microsoftu.",
+      "file": "xbox_360.zip",
+      "preview": "xbox_360_preview.gif",
+      "colors": [
+        "green",
+        "#9be564"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 902739,
+      "sha256": "c84f9708d7db173f1af3de2e2ea7b379fab09e4a8716a33abd668da5b9d3503e"
+    },
+    {
+      "id": "xbox_one",
+      "name": "Xbox One (inspirováno konzolí)",
+      "description": "Minimalistické zelené X a nápis Xbox One na černém. Neoficiální animace inspirovaná konzolí, vlastní kresba, ne oficiální asset Microsoftu.",
+      "file": "xbox_one.zip",
+      "preview": "xbox_one_preview.gif",
+      "colors": [
+        "green",
+        "#9be564"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 857084,
+      "sha256": "1928fc5660a0281d4230b6f4500dbaffe84e4111c7ad83052efece071275daf0"
+    },
+    {
+      "id": "playstation_1",
+      "name": "PlayStation 1 (inspirováno konzolí)",
+      "description": "Barevné logo z vlastních tvarů a nápis PlayStation na černém. Neoficiální animace inspirovaná konzolí, ne oficiální asset Sony.",
+      "file": "playstation_1.zip",
+      "preview": "playstation_1_preview.gif",
+      "colors": [
+        "white",
+        "#f2f5f7"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 507490,
+      "sha256": "a4078007e802ada7d4fa0c8b229661e22dc104c683ee9f3e217be53ce564d0b9"
+    },
+    {
+      "id": "playstation_2",
+      "name": "PlayStation 2 (inspirováno konzolí)",
+      "description": "Modré věže a světlo nad nimi s nápisem PlayStation 2. Neoficiální animace inspirovaná konzolí, vlastní kresba, ne oficiální asset Sony.",
+      "file": "playstation_2.zip",
+      "preview": "playstation_2_preview.gif",
+      "colors": [
+        "blue",
+        "#4da3ff"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 702485,
+      "sha256": "b149cc6d3263c2dc4da959ce38d2909493da4f827135668f2eba0e35e4b1c303"
+    },
+    {
+      "id": "playstation_3",
+      "name": "PlayStation 3 (inspirováno konzolí)",
+      "description": "Stříbrná vlna přes černou obrazovku a nápis PlayStation 3. Neoficiální animace inspirovaná konzolí, vlastní kresba, ne oficiální asset Sony.",
+      "file": "playstation_3.zip",
+      "preview": "playstation_3_preview.gif",
+      "colors": [
+        "white",
+        "#f2f5f7"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 1025564,
+      "sha256": "a1c28a56658d25bf4dad2f1590705ceb61c87c072e804e6a1c54e05ea59ca7bc"
+    },
+    {
+      "id": "playstation_4",
+      "name": "PlayStation 4 (inspirováno konzolí)",
+      "description": "Bílé logo a tvary △○×□ na tmavě modrém pozadí. Neoficiální animace inspirovaná konzolí, vlastní kresba, ne oficiální asset Sony.",
+      "file": "playstation_4.zip",
+      "preview": "playstation_4_preview.gif",
+      "colors": [
+        "white",
+        "#f2f5f7"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 649375,
+      "sha256": "86a553f39aac4718860159d1efc3554c9fd5f6b0d48e6d136cc3f9c596d530d9"
+    },
+    {
+      "id": "playstation_5",
+      "name": "PlayStation 5 (inspirováno konzolí)",
+      "description": "Minimalistické bílé logo, tvary △○×□ a nápis PS5 na černém. Neoficiální animace inspirovaná konzolí, vlastní kresba, ne oficiální asset Sony.",
+      "file": "playstation_5.zip",
+      "preview": "playstation_5_preview.gif",
+      "colors": [
+        "white",
+        "#f2f5f7"
+      ],
+      "width": 720,
+      "height": 720,
+      "fps": 30,
+      "intro_frames": 15,
+      "loop_frames": 45,
+      "size_bytes": 551421,
+      "sha256": "33d848d6725711f06d22005c42fc848c932b1e642fa67be560447282d5a26c09"
+    }
+  ]
+}
