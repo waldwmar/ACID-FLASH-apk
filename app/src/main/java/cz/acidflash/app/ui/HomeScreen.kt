@@ -125,6 +125,7 @@ fun HomeScreen(
                 AcidOutlinedButton("Vypnuto", onClick = { onRainChange(RainMode.OFF) })
             }
             Text("Aktuální pozadí: ${rainMode.name}")
+            Text("Barvy sekcí se posunou o krok při každém kliknutí v aplikaci.")
         }
     }
 }
