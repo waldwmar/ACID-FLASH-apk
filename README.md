@@ -8,7 +8,7 @@ přímo v telefonu.
 
 - **Vzhled jako desktop** – Matrix rain pozadí (animované/nehybné/vypnuto), písmo JetBrains Mono
   přibalené offline, glitch logo, každá sekce vlastní výrazná barva s plynule se posouvajícími
-  odstíny, velké čitelné písmo, spodní navigace Domů / Záloha / Nástroje / Katalogy / PC / Expert / Servis.
+  odstíny, velké čitelné písmo, spodní navigace Domů / Záloha / Nástroje / Katalogy / PC / Expert / Servis (interaktivní shell, vlastní příkazy, logcat filtr/export, ovládání a detaily druhého telefonu, chmod, detaily aplikací, zálohy s prohlížením/rozbalením/obnovou, snímky obrazovky, živý screencast a záznam videa, bezdrátové ADB s libovolným portem).
 - **Párování s PC** – QR kód z desktopu, seznam spárovaných PC, stav a notifikace operací,
   potvrzení citlivých operací na telefonu, vzdálené spuštění zálohy, bezdrátové ADB průvodce.
 - **Domů** – informace o zařízení a HW diagnostika: dotyk, displej, senzory, vibrace,

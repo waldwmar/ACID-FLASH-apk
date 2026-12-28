@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- Servis podle vzoru mobilních ADB nástrojů (vlastní implementace, vše zdarma bez limitů): interaktivní shell druhého telefonu bez limitu příkazů, vlastní příkazy a skripty bez omezení počtu, logcat s filtrem textu/úrovně a exportem, ovládání druhého telefonu (restart/bootloader/recovery, otočení displeje, ukončení aplikací, zamknutí, Domů/Zpět), podrobné informace Android/CPU/ABI/displej/baterie (teplota, zdraví, napětí, technologie).
+- Správce souborů druhého telefonu: push/pull a změna oprávnění (chmod vč. rekurze); aplikace: detaily balíčku, ukončení, vymazání dat, úplná odinstalace vedle zakázání/odinstalace pro uživatele; zálohy druhého telefonu: vytvoření, prohlížení obsahu balíčku, rozbalení a obnova souborů do druhého telefonu.
+- Nová záložka Obrazovka: snímky obrazovky bez limitu, živý screencast a záznam obrazovky do videa; bezdrátové ADB s libovolným TCP portem (přepnutí adbd i připojení).
+- Odstraněno střídání odstínů barev jako na desktopu – barvy sekcí i Matrix rain jsou pevné.
+
 ## 0.2.0
 - Propojení PC↔telefon na plnou kompatibilitu s desktopem (protokol 2): obousměrný přenos souborů, APK fronta z PC (stažení, ověření SHA-256, instalace, hlášení výsledku), zálohy na PC ke stažení a obnova v telefonu (kontakty do adresáře, soubory do ACID-FLASH/obnova), průběh operací s potvrzením/odmítnutím/zrušením na telefonu, sdílená historie a vzdálené spuštění zálohy/instalace/debloatu/rebootu z telefonu.
 - Nová sekce Servis – telefon jako servisní stanice přes USB OTG: detekce druhého telefonu, vlastní ADB a fastboot klient (USB host API, RSA autentizace s potvrzením na cílovém zařízení), shell a logcat, správce souborů druhého telefonu, instalace APK, debloat s UAD katalogem, reboot do recovery/bootloaderu, sideload v recovery, flash recovery/boot jen na odemčeném bootloaderu s potvrzením, diagnostika a záloha druhého telefonu do hostitele.
