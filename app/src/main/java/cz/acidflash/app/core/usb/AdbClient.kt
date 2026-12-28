@@ -183,6 +183,54 @@ class AdbClient(
         if (pending.isNotBlank()) onLine(pending)
     }
 
+    /** Binární výstup služby (exec-out) – snímky obrazovky apod. */
+    fun execOut(command: String): ByteArray {
+        val stream = open("exec-out:$command")
+        return stream.readAll()
+    }
+
+    /** Snímek obrazovky druhého telefonu jako PNG (bez limitu počtu). */
+    fun screenshotPng(): ByteArray {
+        val data = execOut("screencap -p")
+        check(data.size > 8 && data[1] == 'P'.code.toByte()) {
+            "Snímek obrazovky se nepodařil (chráněná obrazovka?)."
+        }
+        return data
+    }
+
+    /**
+     * Interaktivní shell: jedno trvalé spojení, příkazy bez limitu,
+     * výstup průběžně přes callback. Zavři přes [InteractiveShell.close].
+     */
+    inner class InteractiveShell internal constructor(private val stream: Stream) {
+        @Volatile var open: Boolean = true
+            private set
+
+        fun start(onText: (String) -> Unit) {
+            Thread {
+                try {
+                    stream.readAll { chunk -> onText(chunk.decodeToString()) }
+                } catch (e: Exception) {
+                    if (open) onText("\n[spojení ukončeno: ${e.message}]\n")
+                } finally {
+                    open = false
+                }
+            }.apply { isDaemon = true; name = "acid-interactive-shell" }.start()
+        }
+
+        fun send(command: String) {
+            check(open) { "Interaktivní shell je zavřený." }
+            stream.write((command + "\n").toByteArray())
+        }
+
+        fun close() {
+            open = false
+            stream.close()
+        }
+    }
+
+    fun interactiveShell(): InteractiveShell = InteractiveShell(open("shell:"))
+
     fun reboot(mode: String = "") {
         // reboot / reboot recovery / reboot bootloader přes shell službu.
         runCatching { shell(if (mode.isEmpty()) "reboot" else "reboot $mode") }
