@@ -28,6 +28,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -44,7 +45,7 @@ import cz.acidflash.app.core.MatrixRain
 import cz.acidflash.app.core.Notifications
 import cz.acidflash.app.core.Prefs
 import cz.acidflash.app.core.Section
-import cz.acidflash.app.core.rememberHuePhase
+import cz.acidflash.app.core.observeTaps
 import cz.acidflash.app.core.sectionColor
 import cz.acidflash.app.ui.BackupScreen
 import cz.acidflash.app.ui.CatalogsScreen
@@ -74,9 +75,15 @@ fun AcidRoot() {
     val prefs = remember { Prefs(context) }
     var section by remember { mutableStateOf(Section.HOME) }
     var rainMode by remember { mutableStateOf(prefs.rainMode) }
-    val phase = rememberHuePhase(false)
+    // Odstíny sekcí se posunou jen při kliknutí, žádná automatická animace.
+    var hueClicks by remember { mutableIntStateOf(prefs.hueClicks) }
+    val phase = hueClicks.toFloat()
 
     Scaffold(
+        modifier = Modifier.observeTaps {
+            hueClicks += 1
+            prefs.hueClicks = hueClicks
+        },
         containerColor = Color(0xFF050807),
         bottomBar = {
             NavigationBar(containerColor = Color(0xF20B120E)) {
@@ -114,7 +121,7 @@ fun AcidRoot() {
                 .background(Color(0xFF050807))
                 .padding(padding)
         ) {
-            MatrixRain(rainMode, phase)
+            MatrixRain(rainMode)
             Column(Modifier.fillMaxSize()) {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
