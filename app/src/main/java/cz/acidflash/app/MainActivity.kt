@@ -17,6 +17,8 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Computer
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Terminal
+import androidx.compose.material.icons.filled.Usb
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -46,8 +48,10 @@ import cz.acidflash.app.core.rememberHuePhase
 import cz.acidflash.app.core.sectionColor
 import cz.acidflash.app.ui.BackupScreen
 import cz.acidflash.app.ui.CatalogsScreen
+import cz.acidflash.app.ui.ExpertScreen
 import cz.acidflash.app.ui.HomeScreen
 import cz.acidflash.app.ui.PcScreen
+import cz.acidflash.app.ui.ServiceScreen
 import cz.acidflash.app.ui.ToolsScreen
 
 class AcidFlashApp : Application() {
@@ -83,6 +87,8 @@ fun AcidRoot() {
                     Section.TOOLS to Icons.Filled.Build,
                     Section.CATALOGS to Icons.Filled.MenuBook,
                     Section.PC to Icons.Filled.Computer,
+                    Section.EXPERT to Icons.Filled.Terminal,
+                    Section.SERVICE to Icons.Filled.Usb,
                 )
                 for ((item, icon) in items) {
                     val color = sectionColor(item, phase)
@@ -90,7 +96,7 @@ fun AcidRoot() {
                         selected = section == item,
                         onClick = { section = item },
                         icon = { Icon(icon, contentDescription = item.title) },
-                        label = { Text(item.title, fontFamily = AcidFont, fontSize = 13.sp) },
+                        label = { Text(item.title, fontFamily = AcidFont, fontSize = 11.sp) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = Color.Black,
                             selectedTextColor = color,
@@ -143,6 +149,8 @@ fun AcidRoot() {
                     Section.TOOLS -> ToolsScreen(phase)
                     Section.CATALOGS -> CatalogsScreen(phase)
                     Section.PC -> PcScreen(phase)
+                    Section.EXPERT -> ExpertScreen(phase)
+                    Section.SERVICE -> ServiceScreen(phase)
                 }
             }
         }
