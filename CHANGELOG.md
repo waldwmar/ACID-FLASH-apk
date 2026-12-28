@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Balíček 1 Správa obsahu (nová záložka Obsah v Servisu, vlastní implementace podle vzoru MobileGo/MoboPlay/HiSuite a sledování procesů z Bugjaegeru): procesy druhého telefonu s ukončením, kontakty s hledáním duplicit a importem/exportem vCard, SMS správa a odesílání, galerie fotek/videí, hudba, vyzvánění a tapety (místní i druhý telefon), přesun aplikací na SD kartu, čištění místa a velké soubory, převod obrázků JPEG/PNG/WebP vestavěným kodekem (video/hudba návod na desktop ffmpeg).
+- Balíček 2 Přenos a zálohy (nová záložka Přenos): přenos telefon–telefon jedním kliknutím oběma směry vč. WhatsAppu a chatů jako souborů zálohy, selektivní záloha a obnova po kategoriích, obnova smazaných dat z koše médií/úložiště a ze zálohy, bezpečné vymazání souborů a příprava na prodej s potvrzením VYMAZAT (factory reset druhého telefonu), bezdrátová záloha podle plánu jen na Wi-Fi.
+- Balíček 3 Systém a zrcadlení (nová záložka Systém): informace o systému, aktualizace OTA a návrat na starší verzi oficiální cestou s varováním anti-rollback, oprava systému a nebootujícího telefonu (recovery sideload, fastboot), zrcadlení obrazovky s ovládáním dotyky/swipe/klávesami/textem, virtuální poloha (mock location), správce hesel ze zálohy (maskovaný přehled). Žádné obcházení zámků/FRP/MDM.
+- Nová záložka iDroid: průvodce spuštěním iOS na Androidu podle projektu tiann/iDroid (GPL-3.0, bez přebírání kódu), kontrola požadavků arm64/Android 11+/RAM/50 GB/kernelu, stažení oficiálního release APK z GitHubu s ověřením velikosti a SHA-256 a instalace, návod na firmware ze serverů Apple, instalaci nešifrovaných .ipa a sdílenou složku, upozornění work in progress.
 - Střídání barev vráceno v klikací podobě: odstíny sekcí se posunou o krok jen při kliknutí v aplikaci, žádná automatická animace. Matrix rain zůstává zelený, fáze barev se pamatuje i po restartu.
 
 ## 0.3.0

@@ -35,6 +35,17 @@ přímo v telefonu.
   recovery/boot jen na odemčeném bootloaderu s potvrzením, diagnostika, záloha
   druhého telefonu a migrace telefon→telefon, bezdrátové ADB, servisní protokol,
   ROM/recovery katalogy podle zařízení. Žádné obcházení zámků účtů/FRP.
+- **Obsah / Přenos / Systém** – správa obsahu druhého telefonu (procesy,
+  kontakty a duplicity, SMS, galerie/hudba/vyzvánění/tapety, přesun na SD,
+  čištění místa, převod obrázků), přenos telefon–telefon jedním kliknutím
+  vč. WhatsAppu, selektivní záloha/obnova po kategoriích, obnova smazaných
+  dat z koše a záloh, bezpečné vymazání před prodejem, bezdrátová záloha
+  jen na Wi-Fi, aktualizace a oprava systému oficiální cestou, zrcadlení
+  obrazovky s ovládáním, virtuální poloha a správce hesel ze zálohy.
+- **iDroid** – průvodce spuštěním iOS na Androidu (projekt tiann/iDroid,
+  GPL-3.0): kontrola požadavků, stažení oficiálního release APK z GitHubu
+  s ověřením SHA-256, návod na firmware ze serverů Apple, .ipa a sdílenou
+  složku. Work in progress, aplikace z App Store nefungují.
 - **Widget a rychlá dlaždice** zálohy.
 
 ## Požadavky
