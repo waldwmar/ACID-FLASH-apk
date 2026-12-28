@@ -38,7 +38,7 @@ jobs:
           ACID_KEYSTORE_PASSWORD: ${{ secrets.ACID_KEYSTORE_PASSWORD }}
           ACID_KEY_ALIAS: ${{ secrets.ACID_KEY_ALIAS }}
           ACID_KEY_PASSWORD: ${{ secrets.ACID_KEY_PASSWORD }}
-        run: ./gradlew assembleRelease
+        run: bash ./gradlew assembleRelease
       - name: Prepare release files
         run: |
           mkdir -p dist
