@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 - Propojení PC↔telefon na plnou kompatibilitu s desktopem (protokol 2): obousměrný přenos souborů, APK fronta z PC (stažení, ověření SHA-256, instalace, hlášení výsledku), zálohy na PC ke stažení a obnova v telefonu (kontakty do adresáře, soubory do ACID-FLASH/obnova), průběh operací s potvrzením/odmítnutím/zrušením na telefonu, sdílená historie a vzdálené spuštění zálohy/instalace/debloatu/rebootu z telefonu.
 - Nová sekce Servis – telefon jako servisní stanice přes USB OTG: detekce druhého telefonu, vlastní ADB a fastboot klient (USB host API, RSA autentizace s potvrzením na cílovém zařízení), shell a logcat, správce souborů druhého telefonu, instalace APK, debloat s UAD katalogem, reboot do recovery/bootloaderu, sideload v recovery, flash recovery/boot jen na odemčeném bootloaderu s potvrzením, diagnostika a záloha druhého telefonu do hostitele.
 - Expert propojení: bezdrátové ADB telefon–telefon (TCP režim po přepnutí přes USB, uložená zařízení), více zařízení, migrace zálohy telefon→telefon, servisní režim s protokolem a sdílením, ROM/recovery katalogy podle codename připojeného zařízení. Žádné obcházení zámků účtů/FRP, mazací akce s potvrzením.
