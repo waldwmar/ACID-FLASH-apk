@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Střídání barev vráceno v klikací podobě: odstíny sekcí se posunou o krok jen při kliknutí v aplikaci, žádná automatická animace. Matrix rain zůstává zelený, fáze barev se pamatuje i po restartu.
+
 ## 0.3.0
 - Servis podle vzoru mobilních ADB nástrojů (vlastní implementace, vše zdarma bez limitů): interaktivní shell druhého telefonu bez limitu příkazů, vlastní příkazy a skripty bez omezení počtu, logcat s filtrem textu/úrovně a exportem, ovládání druhého telefonu (restart/bootloader/recovery, otočení displeje, ukončení aplikací, zamknutí, Domů/Zpět), podrobné informace Android/CPU/ABI/displej/baterie (teplota, zdraví, napětí, technologie).
 - Správce souborů druhého telefonu: push/pull a změna oprávnění (chmod vč. rekurze); aplikace: detaily balíčku, ukončení, vymazání dat, úplná odinstalace vedle zakázání/odinstalace pro uživatele; zálohy druhého telefonu: vytvoření, prohlížení obsahu balíčku, rozbalení a obnova souborů do druhého telefonu.
