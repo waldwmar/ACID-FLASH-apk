@@ -51,8 +51,10 @@ fun AcidButton(
     section: Section,
     phase: Float,
     text: String,
-    onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    // onClick musí být poslední parametr, aby šla volat trailing lambdou:
+    // AcidButton(section, phase, "Text") { ... }
+    onClick: () -> Unit,
 ) {
     val color = sectionColor(section, phase)
     Button(
@@ -66,7 +68,7 @@ fun AcidButton(
 }
 
 @Composable
-fun AcidOutlinedButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun AcidOutlinedButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     OutlinedButton(
         onClick = onClick,
         modifier = modifier.padding(vertical = 4.dp),
