@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
 - Servis podle vzoru mobilních ADB nástrojů (vlastní implementace, vše zdarma bez limitů): interaktivní shell druhého telefonu bez limitu příkazů, vlastní příkazy a skripty bez omezení počtu, logcat s filtrem textu/úrovně a exportem, ovládání druhého telefonu (restart/bootloader/recovery, otočení displeje, ukončení aplikací, zamknutí, Domů/Zpět), podrobné informace Android/CPU/ABI/displej/baterie (teplota, zdraví, napětí, technologie).
 - Správce souborů druhého telefonu: push/pull a změna oprávnění (chmod vč. rekurze); aplikace: detaily balíčku, ukončení, vymazání dat, úplná odinstalace vedle zakázání/odinstalace pro uživatele; zálohy druhého telefonu: vytvoření, prohlížení obsahu balíčku, rozbalení a obnova souborů do druhého telefonu.
 - Nová záložka Obrazovka: snímky obrazovky bez limitu, živý screencast a záznam obrazovky do videa; bezdrátové ADB s libovolným TCP portem (přepnutí adbd i připojení).
