@@ -8,7 +8,7 @@ přímo v telefonu.
 
 - **Vzhled jako desktop** – Matrix rain pozadí (animované/nehybné/vypnuto), písmo JetBrains Mono
   přibalené offline, glitch logo, každá sekce vlastní výrazná barva s plynule se posouvajícími
-  odstíny, velké čitelné písmo, spodní navigace Domů / Záloha / Nástroje / Katalogy / PC.
+  odstíny, velké čitelné písmo, spodní navigace Domů / Záloha / Nástroje / Katalogy / PC / Expert / Servis.
 - **Párování s PC** – QR kód z desktopu, seznam spárovaných PC, stav a notifikace operací,
   potvrzení citlivých operací na telefonu, vzdálené spuštění zálohy, bezdrátové ADB průvodce.
 - **Domů** – informace o zařízení a HW diagnostika: dotyk, displej, senzory, vibrace,
@@ -21,6 +21,20 @@ přímo v telefonu.
 - **Katalogy offline** – české návody, retro kódy a databáze modelů, galerie boot animací
   s animovanými náhledy, ROM zdroje pro vlastní model. Katalogy jsou stejné JSON soubory
   jako na desktopu a jdou aktualizovat z GitHubu.
+- **Expert** – vlastní makra pro shell/Shizuku/root s historií, plánované úlohy
+  a automatická záloha podle rozvrhu do aktivního PC nebo na úložiště, správa oprávnění
+  a App Ops, offline přehled trackerů v aplikacích, aktualizace katalogů i aplikace
+  z GitHubu jedním kliknutím, více spárovaných PC s aktivním, historie záloh
+  a záloha/obnova nastavení aplikace (JSON).
+- **Propojení PC↔telefon** – obousměrný přenos souborů, APK fronta z PC, záloha
+  a obnova oběma směry, průběh a potvrzení operací na telefonu, sdílená historie,
+  vzdálené spuštění zálohy/instalace/debloatu/rebootu z telefonu.
+- **Servis (druhý telefon)** – telefon jako servisní stanice přes USB OTG:
+  vlastní ADB a fastboot klient, shell a logcat druhého telefonu, správce souborů,
+  instalace APK, debloat, reboot do recovery/bootloaderu, sideload, flash
+  recovery/boot jen na odemčeném bootloaderu s potvrzením, diagnostika, záloha
+  druhého telefonu a migrace telefon→telefon, bezdrátové ADB, servisní protokol,
+  ROM/recovery katalogy podle zařízení. Žádné obcházení zámků účtů/FRP.
 - **Widget a rychlá dlaždice** zálohy.
 
 ## Požadavky

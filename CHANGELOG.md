@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+- Propojení PC↔telefon na plnou kompatibilitu s desktopem (protokol 2): obousměrný přenos souborů, APK fronta z PC (stažení, ověření SHA-256, instalace, hlášení výsledku), zálohy na PC ke stažení a obnova v telefonu (kontakty do adresáře, soubory do ACID-FLASH/obnova), průběh operací s potvrzením/odmítnutím/zrušením na telefonu, sdílená historie a vzdálené spuštění zálohy/instalace/debloatu/rebootu z telefonu.
+- Nová sekce Servis – telefon jako servisní stanice přes USB OTG: detekce druhého telefonu, vlastní ADB a fastboot klient (USB host API, RSA autentizace s potvrzením na cílovém zařízení), shell a logcat, správce souborů druhého telefonu, instalace APK, debloat s UAD katalogem, reboot do recovery/bootloaderu, sideload v recovery, flash recovery/boot jen na odemčeném bootloaderu s potvrzením, diagnostika a záloha druhého telefonu do hostitele.
+- Expert propojení: bezdrátové ADB telefon–telefon (TCP režim po přepnutí přes USB, uložená zařízení), více zařízení, migrace zálohy telefon→telefon, servisní režim s protokolem a sdílením, ROM/recovery katalogy podle codename připojeného zařízení. Žádné obcházení zámků účtů/FRP, mazací akce s potvrzením.
+- Nová sekce Expert: vlastní příkazy a makra pro shell/Shizuku/root s historií spuštění a předvolbami.
+- Plánované úlohy přes AlarmManager: automatická záloha podle rozvrhu do aktivního PC nebo na úložiště a plánované spuštění maker, obnova plánu po restartu telefonu.
+- Správa oprávnění aplikací a App Ops přehled; změna přes Shizuku/root, jinak odkaz do nastavení aplikace.
+- Offline přehled trackerů v aplikacích (vestavěný seznam známých SDK, detekce signatur v DEX, uložené výsledky).
+- Aktualizace katalogů a aplikace z GitHubu jedním kliknutím (kontrola vydání, stažení APK, instalace přes systém), kontrola verze desktopu.
+- Více spárovaných PC s volbou aktivního PC a historie záloh.
+- Záloha a obnova nastavení samotné aplikace (export/import JSON).
+
 ## 0.1.0
 - První vydání Android aplikace ACID FLASH.
 - Matrix rain vzhled jako desktop, JetBrains Mono, glitch logo, barvy sekcí s barevným cyklem.
