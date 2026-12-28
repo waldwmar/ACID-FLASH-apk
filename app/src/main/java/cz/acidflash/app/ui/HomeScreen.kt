@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -50,9 +49,7 @@ import kotlinx.coroutines.withContext
 fun HomeScreen(
     phase: Float,
     rainMode: RainMode,
-    cycle: Boolean,
     onRainChange: (RainMode) -> Unit,
-    onCycleChange: (Boolean) -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -126,10 +123,6 @@ fun HomeScreen(
                 AcidOutlinedButton("Animované", onClick = { onRainChange(RainMode.ANIMATED) })
                 AcidOutlinedButton("Nehybné", onClick = { onRainChange(RainMode.STATIC) })
                 AcidOutlinedButton("Vypnuto", onClick = { onRainChange(RainMode.OFF) })
-            }
-            Row {
-                Text("Plynulá změna odstínů barev", Modifier.weight(1f))
-                Switch(checked = cycle, onCheckedChange = onCycleChange)
             }
             Text("Aktuální pozadí: ${rainMode.name}")
         }

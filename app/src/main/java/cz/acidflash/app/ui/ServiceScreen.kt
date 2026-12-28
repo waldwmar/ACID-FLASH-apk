@@ -38,7 +38,14 @@ import cz.acidflash.app.core.usb.AdbClient
 import cz.acidflash.app.core.usb.AdbKey
 import cz.acidflash.app.core.usb.DeviceRegistry
 import cz.acidflash.app.core.usb.FastbootClient
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import cz.acidflash.app.core.usb.Migration
+import cz.acidflash.app.core.usb.RemoteCommand
+import cz.acidflash.app.core.usb.RemoteCommandStore
+import cz.acidflash.app.core.usb.RemoteTools
 import cz.acidflash.app.core.usb.ServiceProtocol
 import cz.acidflash.app.core.usb.SocketTransport
 import cz.acidflash.app.core.usb.UsbDevices
@@ -68,6 +75,7 @@ object ServiceSession {
 private val SERVICE_TABS = listOf(
     "Zařízení", "Shell", "Soubory", "Aplikace", "Recovery/Flash",
     "Diagnostika", "Bezdrátově", "Migrace", "Protokol", "ROM katalogy",
+    "Obrazovka", "Zálohy",
 )
 
 /**
@@ -108,7 +116,9 @@ fun ServiceScreen(phase: Float) {
                 6 -> WirelessTab(phase)
                 7 -> MigrationTab(phase)
                 8 -> ProtocolTab(phase)
-                else -> RomCatalogTab(phase)
+                9 -> RomCatalogTab(phase)
+                10 -> ScreenTab(phase)
+                else -> BackupsTab(phase)
             }
         }
     }
@@ -279,67 +289,240 @@ private fun DeviceTab(phase: Float) {
             }
         }
     }
+
+    AcidCard(Section.SERVICE, phase, "Ovládání a informace o druhém telefonu") {
+        val client = ServiceSession.adb
+        if (client == null) {
+            NotConnected()
+        } else {
+            var details by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
+            var controlStatus by remember { mutableStateOf("") }
+            fun run(label: String, command: String) {
+                scope.launch {
+                    controlStatus = try {
+                        val result = withContext(Dispatchers.IO) { client.shell(command) }
+                        "$label: ${result.ifBlank { "hotovo" }}"
+                    } catch (e: Exception) { "$label selhalo: ${e.message}" }
+                }
+            }
+            Text("Otočení displeje:")
+            Row(Modifier.horizontalScroll(rememberScrollState())) {
+                listOf(0 to "0°", 1 to "90°", 2 to "180°", 3 to "270°").forEach { (rot, label) ->
+                    AcidOutlinedButton(label, onClick = {
+                        run("Otočení $label", RemoteTools.rotationCommand(rot))
+                    })
+                }
+                AcidOutlinedButton("Automatické", onClick = {
+                    run("Automatické otáčení", RemoteTools.autoRotationCommand())
+                })
+            }
+            Row(Modifier.horizontalScroll(rememberScrollState())) {
+                AcidOutlinedButton("Ukončit aplikace na pozadí", onClick = {
+                    run("Ukončení aplikací", "am kill-all; echo hotovo")
+                })
+                AcidOutlinedButton("Zamknout obrazovku", onClick = {
+                    run("Zamknutí", "input keyevent 26")
+                })
+                AcidOutlinedButton("Domů", onClick = { run("Domů", "input keyevent 3") })
+                AcidOutlinedButton("Zpět", onClick = { run("Zpět", "input keyevent 4") })
+            }
+            AcidButton(Section.SERVICE, phase, "Podrobné informace (Android, CPU, ABI, displej, baterie)") {
+                scope.launch {
+                    try {
+                        details = withContext(Dispatchers.IO) { RemoteTools.deviceDetails(client) }
+                    } catch (e: Exception) {
+                        controlStatus = "Informace selhaly: ${e.message}"
+                    }
+                }
+            }
+            details.forEach { (name, value) -> InfoRow(name, value) }
+            if (controlStatus.isNotEmpty()) Text(controlStatus)
+        }
+    }
 }
+
 
 // ---------------------------------------------------------------- Shell
 
 @Composable
 private fun ShellTab(phase: Float) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var command by remember { mutableStateOf("getprop ro.product.model") }
     var output by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    var interactive by remember { mutableStateOf<AdbClient.InteractiveShell?>(null) }
+    var commands by remember { mutableStateOf(RemoteCommandStore.list(context)) }
+    var cmdName by remember { mutableStateOf("") }
+    var logQuery by remember { mutableStateOf("") }
+    var logLevel by remember { mutableStateOf('V') }
+    var logLines by remember { mutableStateOf<List<String>>(emptyList()) }
+    var status by remember { mutableStateOf("") }
     val client = ServiceSession.adb
 
-    AcidCard(Section.SERVICE, phase, "Shell druhého telefonu") {
+    fun runScript(script: String) {
+        if (client == null || busy) return
+        busy = true
+        scope.launch {
+            output = try {
+                withContext(Dispatchers.IO) {
+                    script.lineSequence().map { it.trim() }
+                        .filter { it.isNotEmpty() && !it.startsWith("#") }
+                        .joinToString("\n") { line ->
+                            "$ $line\n" + client.shell(line)
+                        }
+                }.ifBlank { "(bez výstupu)" }
+            } catch (e: Exception) {
+                "Chyba: ${e.message}"
+            } finally { busy = false }
+        }
+    }
+
+    AcidCard(Section.SERVICE, phase, "Interaktivní shell druhého telefonu") {
         if (client == null) {
             NotConnected()
             return@AcidCard
         }
+        Text("Trvalé spojení bez limitu příkazů. Jednorázový příkaz i skript (více řádků) spustíš tlačítkem Spustit.")
         OutlinedTextField(
             value = command, onValueChange = { command = it },
-            label = { Text("Příkaz") }, modifier = Modifier.fillMaxWidth(),
+            label = { Text("Příkaz / skript") }, modifier = Modifier.fillMaxWidth(),
+            minLines = 2,
         )
         Row(Modifier.horizontalScroll(rememberScrollState())) {
             AcidButton(Section.SERVICE, phase, if (busy) "Běžím…" else "Spustit") {
-                if (!busy) {
-                    busy = true
-                    scope.launch {
-                        output = try {
-                            withContext(Dispatchers.IO) { client.shell(command) }
-                                .ifBlank { "(bez výstupu)" }
-                        } catch (e: Exception) {
-                            "Chyba: ${e.message}"
-                        } finally {
-                            busy = false
-                        }
-                    }
-                }
+                runScript(command)
             }
-            AcidOutlinedButton("Logcat (posledních 200 řádků)", onClick = {
-                if (!busy) {
-                    busy = true
-                    output = ""
+            if (interactive == null) {
+                AcidOutlinedButton("Otevřít interaktivní shell", onClick = {
+                    scope.launch {
+                        try {
+                            val shell = withContext(Dispatchers.IO) { client.interactiveShell() }
+                            interactive = shell
+                            output = ""
+                            shell.start { text -> scope.launch { output += text } }
+                            status = "Interaktivní shell otevřený."
+                        } catch (e: Exception) { status = "Shell selhal: ${e.message}" }
+                    }
+                })
+            } else {
+                AcidOutlinedButton("Poslat do shellu", onClick = {
                     scope.launch {
                         try {
                             withContext(Dispatchers.IO) {
-                                client.shellStreaming("logcat -d -t 200") { line ->
-                                    scope.launch { output += line + "\n" }
-                                }
+                                command.lineSequence().forEach { interactive?.send(it) }
                             }
-                        } catch (e: Exception) {
-                            output += "Chyba: ${e.message}"
-                        } finally {
-                            busy = false
-                        }
+                        } catch (e: Exception) { status = "Odeslání selhalo: ${e.message}" }
                     }
-                }
-            })
+                })
+                AcidOutlinedButton("Zavřít shell", onClick = {
+                    interactive?.close(); interactive = null; status = "Shell zavřený."
+                })
+            }
             AcidOutlinedButton("Vymazat výstup", onClick = { output = "" })
         }
         if (output.isNotEmpty()) {
             Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                 Text(output, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        if (status.isNotEmpty()) Text(status)
+    }
+
+    AcidCard(Section.SERVICE, phase, "Vlastní příkazy a skripty (bez omezení)") {
+        if (client == null) {
+            NotConnected()
+            return@AcidCard
+        }
+        OutlinedTextField(
+            value = cmdName, onValueChange = { cmdName = it },
+            label = { Text("Název příkazu") }, modifier = Modifier.fillMaxWidth(),
+        )
+        AcidOutlinedButton("Uložit aktuální příkaz/skript", onClick = {
+            if (cmdName.isBlank() || command.isBlank()) {
+                status = "Vyplň název i příkaz."
+            } else {
+                commands = commands + RemoteCommand(cmdName.trim(), command)
+                RemoteCommandStore.save(context, commands)
+                cmdName = ""
+                status = "Uloženo. Celkem příkazů: ${commands.size}"
+            }
+        })
+        commands.forEach { saved ->
+            InfoRow(saved.name, saved.script.lineSequence().firstOrNull() ?: "")
+            Row(Modifier.horizontalScroll(rememberScrollState())) {
+                AcidOutlinedButton("Spustit", onClick = { runScript(saved.script) })
+                AcidOutlinedButton("Načíst", onClick = { command = saved.script })
+                AcidOutlinedButton("Smazat", onClick = {
+                    commands = commands - saved
+                    RemoteCommandStore.save(context, commands)
+                })
+            }
+        }
+    }
+
+    AcidCard(Section.SERVICE, phase, "Logcat druhého telefonu") {
+        if (client == null) {
+            NotConnected()
+            return@AcidCard
+        }
+        OutlinedTextField(
+            value = logQuery, onValueChange = { logQuery = it },
+            label = { Text("Filtr textu (tag / zpráva)") },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Row(Modifier.horizontalScroll(rememberScrollState())) {
+            "VDIWEF".forEach { level ->
+                FilterChip(
+                    selected = logLevel == level,
+                    onClick = { logLevel = level },
+                    label = { Text("od $level") },
+                    modifier = Modifier.padding(end = 6.dp),
+                )
+            }
+        }
+        val visible = RemoteTools.filterLogcat(logLines, logQuery, logLevel)
+        Row(Modifier.horizontalScroll(rememberScrollState())) {
+            AcidButton(Section.SERVICE, phase, "Načíst logcat (1000 řádků)") {
+                if (!busy) {
+                    busy = true
+                    scope.launch {
+                        try {
+                            logLines = withContext(Dispatchers.IO) {
+                                client.shell("logcat -d -t 1000").lines()
+                            }
+                            status = "Logcat: ${logLines.size} řádků, po filtru ${visible.size}."
+                        } catch (e: Exception) {
+                            status = "Logcat selhal: ${e.message}"
+                        } finally { busy = false }
+                    }
+                }
+            }
+            AcidOutlinedButton("Exportovat filtrovaný log", onClick = {
+                scope.launch {
+                    status = try {
+                        val file = withContext(Dispatchers.IO) {
+                            val dir = File(context.getExternalFilesDir(null), "logy")
+                                .apply { mkdirs() }
+                            File(dir, "logcat-${System.currentTimeMillis()}.txt").apply {
+                                writeText(visible.joinToString("\n"))
+                            }
+                        }
+                        "Log uložen: ${file.absolutePath} (${visible.size} řádků)"
+                    } catch (e: Exception) { "Export selhal: ${e.message}" }
+                }
+            })
+            AcidOutlinedButton("Vymazat log na zařízení", onClick = {
+                scope.launch {
+                    runCatching { withContext(Dispatchers.IO) { client.shell("logcat -c") } }
+                    logLines = emptyList()
+                    status = "Log na druhém telefonu vymazán."
+                }
+            })
+        }
+        if (visible.isNotEmpty()) {
+            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                Text(visible.joinToString("\n"), style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -355,6 +538,9 @@ private fun FilesTab(phase: Float) {
     var entries by remember { mutableStateOf<List<AdbClient.RemoteFile>>(emptyList()) }
     var status by remember { mutableStateOf("") }
     var pendingDelete by remember { mutableStateOf<AdbClient.RemoteFile?>(null) }
+    var chmodEntry by remember { mutableStateOf<AdbClient.RemoteFile?>(null) }
+    var chmodMode by remember { mutableStateOf("644") }
+    var chmodRecursive by remember { mutableStateOf(false) }
     val client = ServiceSession.adb
 
     fun load() {
@@ -416,6 +602,47 @@ private fun FilesTab(phase: Float) {
         )
     }
 
+    chmodEntry?.let { entry ->
+        AlertDialog(
+            onDismissRequest = { chmodEntry = null },
+            title = { Text("Oprávnění: ${entry.name}") },
+            text = {
+                Column {
+                    Text("Aktuálně: ${entry.mode.toString(8)} (oktalově). Zadej nová oprávnění, např. 644 pro soubor, 755 pro složku/spustitelný soubor.")
+                    OutlinedTextField(
+                        value = chmodMode,
+                        onValueChange = { chmodMode = it.filter { c -> c in '0'..'7' }.take(4) },
+                        label = { Text("Oprávnění (oktalově)") },
+                    )
+                    Row {
+                        Checkbox(chmodRecursive, { chmodRecursive = it })
+                        Text("Rekurzivně (i obsah složky)", Modifier.padding(top = 12.dp))
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val target = "$path/${entry.name}"
+                    chmodEntry = null
+                    if (client != null) {
+                        scope.launch {
+                            status = try {
+                                val result = withContext(Dispatchers.IO) {
+                                    client.shell(RemoteTools.chmodCommand(target, chmodMode, chmodRecursive))
+                                }
+                                load()
+                                "Oprávnění $target nastavena na $chmodMode. $result"
+                            } catch (e: Exception) { "Chmod selhal: ${e.message}" }
+                        }
+                    }
+                }) { Text("Nastavit") }
+            },
+            dismissButton = {
+                TextButton(onClick = { chmodEntry = null }) { Text("Zrušit") }
+            },
+        )
+    }
+
     AcidCard(Section.SERVICE, phase, "Soubory druhého telefonu") {
         if (client == null) {
             NotConnected()
@@ -441,7 +668,7 @@ private fun FilesTab(phase: Float) {
             entries.forEach { entry ->
                 InfoRow(
                     (if (entry.isDirectory) "📁 " else "") + entry.name,
-                    if (entry.isDirectory) "složka" else "${entry.size / 1024} KB",
+                    if (entry.isDirectory) "složka · ${entry.mode.toString(8)}" else "${entry.size / 1024} KB · ${entry.mode.toString(8)}",
                 )
                 Row(Modifier.horizontalScroll(rememberScrollState())) {
                     if (entry.isDirectory) {
@@ -467,6 +694,10 @@ private fun FilesTab(phase: Float) {
                             }
                         })
                     }
+                    AcidOutlinedButton("Oprávnění", onClick = {
+                        chmodMode = if (entry.isDirectory) "755" else "644"
+                        chmodEntry = entry
+                    })
                     AcidOutlinedButton("Smazat", onClick = { pendingDelete = entry })
                 }
             }
@@ -485,6 +716,8 @@ private fun AppsTab(phase: Float) {
     var packages by remember { mutableStateOf<List<String>>(emptyList()) }
     var status by remember { mutableStateOf("") }
     var pendingAction by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var detailPkg by remember { mutableStateOf<String?>(null) }
+    var detailRows by remember { mutableStateOf<List<Pair<String, String>>>(emptyList()) }
     val client = ServiceSession.adb
     val uad = remember { runCatching { loadUad(context) }.getOrDefault(emptyMap()) }
 
@@ -534,6 +767,8 @@ private fun AppsTab(phase: Float) {
             title = when (action) {
                 "disable" -> "Zakázat aplikaci?"
                 "uninstall" -> "Odinstalovat pro uživatele?"
+                "uninstall-full" -> "Úplně odinstalovat?"
+                "clear" -> "Vymazat data aplikace?"
                 else -> "Provést akci?"
             },
             text = "$pkg na druhém telefonu. Zakázání jde vrátit povolením, " +
@@ -549,6 +784,9 @@ private fun AppsTab(phase: Float) {
                                 "enable" -> "pm enable $pkg"
                                 "uninstall" -> "pm uninstall --user 0 $pkg"
                                 "restore" -> "cmd package install-existing $pkg"
+                                "forcestop" -> "am force-stop $pkg"
+                                "uninstall-full" -> "pm uninstall $pkg"
+                                "clear" -> "pm clear $pkg"
                                 else -> "true"
                             }
                             val result = withContext(Dispatchers.IO) { client.shell(command) }
@@ -600,8 +838,39 @@ private fun AppsTab(phase: Float) {
                     AcidOutlinedButton("Vrátit", onClick = {
                         pendingAction = "restore" to pkg
                     })
+                    AcidOutlinedButton("Detaily", onClick = {
+                        detailPkg = pkg
+                        detailRows = emptyList()
+                        scope.launch {
+                            detailRows = try {
+                                withContext(Dispatchers.IO) {
+                                    RemoteTools.parsePackageDetails(
+                                        client.shell("dumpsys package $pkg")
+                                    ) + ("Oprávnění" to client.shell(
+                                        "dumpsys package $pkg | grep -A 30 'runtime permissions'"
+                                    ).take(800))
+                                }
+                            } catch (e: Exception) {
+                                listOf("Chyba" to (e.message ?: ""))
+                            }
+                        }
+                    })
+                    AcidOutlinedButton("Ukončit", onClick = {
+                        pendingAction = "forcestop" to pkg
+                    })
+                    AcidOutlinedButton("Vymazat data", onClick = {
+                        pendingAction = "clear" to pkg
+                    })
+                    AcidOutlinedButton("Odinstalovat úplně", onClick = {
+                        pendingAction = "uninstall-full" to pkg
+                    })
                 }
             }
+        }
+        detailPkg?.let { pkg ->
+            Text("Detaily: $pkg", style = MaterialTheme.typography.titleLarge)
+            if (detailRows.isEmpty()) Text("Načítám…")
+            detailRows.forEach { (name, value) -> InfoRow(name, value) }
         }
         if (status.isNotEmpty()) Text(status)
     }
@@ -975,7 +1244,13 @@ private fun WirelessTab(phase: Float) {
                 "kód/QR z Androidu 11 (TLS) zatím neumíme – TCP režim po USB " +
                 "přepnutí je spolehlivá cesta."
         )
-        AcidOutlinedButton("Přepnout připojený telefon na TCP 5555", onClick = {
+        var tcpPort by remember { mutableStateOf("5555") }
+        OutlinedTextField(
+            value = tcpPort, onValueChange = { tcpPort = it.filter { c -> c.isDigit() }.take(5) },
+            label = { Text("TCP port adbd (libovolný, výchozí 5555)") },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        AcidOutlinedButton("Přepnout připojený telefon na TCP port", onClick = {
             val client = ServiceSession.adb
             if (client == null) {
                 status = "Nejdřív připoj druhý telefon přes USB v záložce Zařízení."
@@ -983,11 +1258,14 @@ private fun WirelessTab(phase: Float) {
                 scope.launch {
                     status = try {
                         withContext(Dispatchers.IO) {
+                            val chosen = tcpPort.toIntOrNull()?.takeIf { it in 1024..65535 }
+                                ?: throw IllegalStateException("Port musí být 1024–65535.")
                             client.shell(
-                                "setprop service.adb.tcp.port 5555; stop adbd; start adbd"
+                                "setprop service.adb.tcp.port $chosen; stop adbd; start adbd"
                             )
                         }
-                        "adbd přepnuto na port 5555. Odpoj kabel, zjisti IP druhého " +
+                        port = tcpPort
+                        "adbd přepnuto na zvolený port. Odpoj kabel, zjisti IP druhého " +
                             "telefonu (Nastavení → O telefonu → Stav) a připoj se níže."
                     } catch (e: Exception) {
                         "Přepnutí selhalo: ${e.message}"
@@ -1309,5 +1587,243 @@ private fun RomCatalogTab(phase: Float) {
             Text(url, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF9FB8AA))
         }
         if (result.isNotEmpty()) Text(result)
+    }
+}
+
+// ---------------------------------------------------------------- Obrazovka
+
+@Composable
+private fun ScreenTab(phase: Float) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var status by remember { mutableStateOf("") }
+    var frame by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
+    var live by remember { mutableStateOf(false) }
+    var recordSeconds by remember { mutableStateOf("30") }
+    var shots by remember { mutableStateOf(0) }
+    val client = ServiceSession.adb
+
+    fun saveShot(png: ByteArray): File {
+        val dir = File(context.getExternalFilesDir(null), "snimky").apply { mkdirs() }
+        return File(dir, "snimek-${System.currentTimeMillis()}.png").apply { writeBytes(png) }
+    }
+
+    AcidCard(Section.SERVICE, phase, "Snímky obrazovky druhého telefonu") {
+        if (client == null) {
+            NotConnected()
+            return@AcidCard
+        }
+        Text("Bez limitu počtu. Snímky se ukládají do tohoto telefonu (složka snimky).")
+        Row(Modifier.horizontalScroll(rememberScrollState())) {
+            AcidButton(Section.SERVICE, phase, "Pořídit snímek") {
+                scope.launch {
+                    status = try {
+                        val file = withContext(Dispatchers.IO) { saveShot(client.screenshotPng()) }
+                        frame = BitmapFactory.decodeFile(file.absolutePath)
+                        shots++
+                        "Snímek $shots uložen: ${file.absolutePath}"
+                    } catch (e: Exception) { "Snímek selhal: ${e.message}" }
+                }
+            }
+            if (!live) {
+                AcidOutlinedButton("Živý screencast", onClick = {
+                    live = true
+                    scope.launch {
+                        while (live) {
+                            try {
+                                val png = withContext(Dispatchers.IO) { client.screenshotPng() }
+                                frame = BitmapFactory.decodeByteArray(png, 0, png.size)
+                            } catch (e: Exception) {
+                                status = "Screencast přerušen: ${e.message}"
+                                live = false
+                            }
+                            kotlinx.coroutines.delay(700)
+                        }
+                    }
+                })
+            } else {
+                AcidOutlinedButton("Zastavit screencast", onClick = { live = false })
+            }
+        }
+        frame?.let { bitmap ->
+            Image(
+                bitmap = bitmap.asImageBitmap(),
+                contentDescription = "Obrazovka druhého telefonu",
+                modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp),
+                contentScale = ContentScale.Fit,
+            )
+        }
+        if (status.isNotEmpty()) Text(status)
+    }
+
+    AcidCard(Section.SERVICE, phase, "Záznam obrazovky do videa") {
+        if (client == null) {
+            NotConnected()
+            return@AcidCard
+        }
+        OutlinedTextField(
+            value = recordSeconds,
+            onValueChange = { recordSeconds = it.filter { c -> c.isDigit() }.take(3) },
+            label = { Text("Délka záznamu (sekund, max 180)") },
+            modifier = Modifier.fillMaxWidth(),
+        )
+        AcidButton(Section.SERVICE, phase, "Nahrát video z druhého telefonu") {
+            val seconds = recordSeconds.toIntOrNull()?.coerceIn(1, 180) ?: 30
+            scope.launch {
+                status = try {
+                    status = "Nahrávám $seconds s na druhém telefonu…"
+                    val file = withContext(Dispatchers.IO) {
+                        val remote = "/sdcard/acid-zaznam-${System.currentTimeMillis()}.mp4"
+                        client.shell("screenrecord --time-limit $seconds \"$remote\"")
+                        val dir = File(context.getExternalFilesDir(null), "videa")
+                            .apply { mkdirs() }
+                        val target = File(dir, remote.substringAfterLast('/'))
+                        client.pullFile(remote, target)
+                        runCatching { client.shell("rm \"$remote\"") }
+                        target
+                    }
+                    "Video uloženo: ${file.absolutePath} (${file.length() / 1024} KB)"
+                } catch (e: Exception) { "Záznam selhal: ${e.message}" }
+            }
+        }
+        if (status.isNotEmpty()) Text(status)
+    }
+}
+
+// ---------------------------------------------------------------- Zálohy
+
+@Composable
+private fun BackupsTab(phase: Float) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var status by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var entries by remember { mutableStateOf<List<RemoteTools.BackupEntry>>(emptyList()) }
+    var selected by remember { mutableStateOf<File?>(null) }
+    val client = ServiceSession.adb
+
+    fun inspect(file: File) {
+        selected = file
+        scope.launch {
+            try {
+                entries = withContext(Dispatchers.IO) { RemoteTools.inspectBackup(file) }
+                status = "${file.name}: ${entries.size} položek, ${file.length() / 1024} KB"
+            } catch (e: Exception) {
+                entries = emptyList()
+                status = "Zálohu nejde prohlédnout: ${e.message}"
+            }
+        }
+    }
+
+    val pickLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            try {
+                val name = uri.lastPathSegment?.substringAfterLast('/') ?: "zaloha.zip"
+                val temp = File(context.cacheDir, name)
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { input ->
+                        temp.outputStream().use { input.copyTo(it) }
+                    } ?: throw IllegalStateException("Soubor nejde přečíst.")
+                }
+                inspect(temp)
+            } catch (e: Exception) { status = "Načtení zálohy selhalo: ${e.message}" }
+        }
+    }
+
+    AcidCard(Section.SERVICE, phase, "Záloha druhého telefonu") {
+        if (client == null) {
+            NotConnected()
+        } else {
+            Text(
+                "Vytvoří zálohovací balíček (soubory ze sdíleného úložiště, " +
+                    "seznam aplikací, nastavení) v tomto telefonu."
+            )
+            AcidButton(Section.SERVICE, phase, if (busy) "Zálohuju…" else "Vytvořit zálohu") {
+                if (!busy) {
+                    busy = true
+                    scope.launch {
+                        try {
+                            val file = withContext(Dispatchers.IO) {
+                                Migration.backupOtherPhone(context, client) { msg ->
+                                    scope.launch { status = msg }
+                                }
+                            }
+                            BackupHistory.add(
+                                context,
+                                BackupHistoryEntry(
+                                    System.currentTimeMillis(), file.name, file.length(),
+                                    "Druhý telefon", "záloha do hostitele",
+                                ),
+                            )
+                            inspect(file)
+                            status = "Záloha hotová: ${file.absolutePath}"
+                        } catch (e: Exception) {
+                            status = "Záloha selhala: ${e.message}"
+                        } finally { busy = false }
+                    }
+                }
+            }
+        }
+        if (status.isNotEmpty()) Text(status)
+    }
+
+    AcidCard(Section.SERVICE, phase, "Prohlížení, rozbalení a obnova zálohy") {
+        AcidOutlinedButton("Vybrat zálohovací balíček (ZIP)", onClick = {
+            pickLauncher.launch(arrayOf("application/zip", "*/*"))
+        })
+        selected?.let { file ->
+            InfoRow("Balíček", file.name)
+            Row(Modifier.horizontalScroll(rememberScrollState())) {
+                AcidOutlinedButton("Rozbalit sem", onClick = {
+                    scope.launch {
+                        status = try {
+                            val dir = File(
+                                context.getExternalFilesDir(null),
+                                "rozbalene-zalohy/${file.nameWithoutExtension}",
+                            )
+                            val count = withContext(Dispatchers.IO) {
+                                RemoteTools.extractBackup(file, dir)
+                            }
+                            "Rozbaleno $count souborů do ${dir.absolutePath}"
+                        } catch (e: Exception) { "Rozbalení selhalo: ${e.message}" }
+                    }
+                })
+                if (client != null) {
+                    AcidOutlinedButton("Obnovit soubory do druhého telefonu", onClick = {
+                        if (!busy) {
+                            busy = true
+                            scope.launch {
+                                status = try {
+                                    val count = withContext(Dispatchers.IO) {
+                                        Migration.pushBackupFiles(client, file) { msg ->
+                                            scope.launch { status = "Obnovuju: $msg" }
+                                        }
+                                    }
+                                    "Obnova hotová: $count souborů nahráno do druhého telefonu."
+                                } catch (e: Exception) {
+                                    "Obnova selhala: ${e.message}"
+                                } finally { busy = false }
+                            }
+                        }
+                    })
+                }
+            }
+        }
+        if (entries.isNotEmpty()) {
+            Text("Obsah balíčku (${entries.size}):", style = MaterialTheme.typography.titleLarge)
+            Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                entries.take(300).forEach { entry ->
+                    InfoRow(
+                        entry.name,
+                        if (entry.isDirectory) "složka" else "${entry.size / 1024} KB",
+                    )
+                }
+                if (entries.size > 300) Text("… a dalších ${entries.size - 300} položek")
+            }
+        }
+        if (status.isNotEmpty()) Text(status)
     }
 }
