@@ -75,7 +75,7 @@ object ServiceSession {
 private val SERVICE_TABS = listOf(
     "Zařízení", "Shell", "Soubory", "Aplikace", "Recovery/Flash",
     "Diagnostika", "Bezdrátově", "Migrace", "Protokol", "ROM katalogy",
-    "Obrazovka", "Zálohy",
+    "Obrazovka", "Zálohy", "Obsah", "Přenos", "Systém", "iDroid",
 )
 
 /**
@@ -118,14 +118,18 @@ fun ServiceScreen(phase: Float) {
                 8 -> ProtocolTab(phase)
                 9 -> RomCatalogTab(phase)
                 10 -> ScreenTab(phase)
-                else -> BackupsTab(phase)
+                11 -> BackupsTab(phase)
+                12 -> ContentTab(phase)
+                13 -> TransferTab(phase)
+                14 -> SystemTab(phase)
+                else -> IDroidTab(phase)
             }
         }
     }
 }
 
 @Composable
-private fun NotConnected() {
+fun NotConnected() {
     Text(
         "Nejdřív připoj druhý telefon v záložce Zařízení (USB OTG kabel) " +
             "nebo Bezdrátově."
