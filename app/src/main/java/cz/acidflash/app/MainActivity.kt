@@ -74,8 +74,7 @@ fun AcidRoot() {
     val prefs = remember { Prefs(context) }
     var section by remember { mutableStateOf(Section.HOME) }
     var rainMode by remember { mutableStateOf(prefs.rainMode) }
-    var cycle by remember { mutableStateOf(prefs.colorCycle) }
-    val phase = rememberHuePhase(cycle)
+    val phase = rememberHuePhase(false)
 
     Scaffold(
         containerColor = Color(0xFF050807),
@@ -142,9 +141,8 @@ fun AcidRoot() {
                     )
                 }
                 when (section) {
-                    Section.HOME -> HomeScreen(phase, rainMode, cycle,
-                        onRainChange = { rainMode = it; prefs.rainMode = it },
-                        onCycleChange = { cycle = it; prefs.colorCycle = it })
+                    Section.HOME -> HomeScreen(phase, rainMode,
+                        onRainChange = { rainMode = it; prefs.rainMode = it })
                     Section.BACKUP -> BackupScreen(phase)
                     Section.TOOLS -> ToolsScreen(phase)
                     Section.CATALOGS -> CatalogsScreen(phase)
