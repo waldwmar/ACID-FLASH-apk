@@ -23,8 +23,8 @@ android {
         applicationId = "cz.acidflash.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 300
-        versionName = "0.3.0"
+        versionCode = 400
+        versionName = "0.4.0"
         vectorDrawables { useSupportLibrary = true }
     }
 
