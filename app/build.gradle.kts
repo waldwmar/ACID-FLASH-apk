@@ -23,8 +23,8 @@ android {
         applicationId = "cz.acidflash.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 500
-        versionName = "0.5.0"
+        versionCode = 501
+        versionName = "0.5.1"
         vectorDrawables { useSupportLibrary = true }
     }
 
@@ -42,8 +42,12 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            // v0.5.0 padala na telefonu hned po spuštění. Dokud není
+            // ověřeno na fyzickém zařízení, release se neminifikuje ani
+            // nezkracují zdroje – R8/shrink jsou hlavní podezřelí a
+            // větší APK je menší zlo než nefunkční aplikace.
+            isMinifyEnabled = false
+            isShrinkResources = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -67,6 +71,11 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
+    androidResources {
+        // Už zkomprimovaná data v assets se nemají znovu komprimovat.
+        // Katalogy jsou .gzip (ne .gz, to AGP při balení rozbalí).
+        noCompress += listOf("gzip", "gz")
+    }
     packaging {
         resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" }
     }
