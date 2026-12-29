@@ -118,7 +118,7 @@ fun CatalogsScreen(phase: Float) {
         }
 
         AcidCard(Section.CATALOGS, phase, "Boot animace") {
-            Text("Náhledy jako na desktopu. Vybranou animaci nainstaluje desktop přes Magisk modul.")
+            Text("Náhledy jako na desktopu. Instalaci na tento i druhý telefon najdeš v Servis → Boot animace.")
             LazyRow {
                 items(animations) { anim ->
                     Column(Modifier.padding(end = 10.dp)) {
@@ -134,7 +134,7 @@ fun CatalogsScreen(phase: Float) {
                 }
             }
             if (selectedAnim.isNotEmpty()) {
-                Text("Vybráno: $selectedAnim – na desktopu otevři Boot animace a nainstaluj ji.")
+                Text("Vybráno: $selectedAnim – nainstaluj ji v Servis → Boot animace.")
             }
         }
 

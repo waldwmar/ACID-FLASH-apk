@@ -76,6 +76,8 @@ private val SERVICE_TABS = listOf(
     "Zařízení", "Shell", "Soubory", "Aplikace", "Recovery/Flash",
     "Diagnostika", "Bezdrátově", "Migrace", "Protokol", "ROM katalogy",
     "Obrazovka", "Zálohy", "Obsah", "Přenos", "Systém", "iDroid",
+    "Boot animace", "Klávesnice", "Magisk", "TWRP", "OrangeFox",
+    "Root", "BusyBox", "Termux",
 )
 
 /**
@@ -122,7 +124,15 @@ fun ServiceScreen(phase: Float) {
                 12 -> ContentTab(phase)
                 13 -> TransferTab(phase)
                 14 -> SystemTab(phase)
-                else -> IDroidTab(phase)
+                15 -> IDroidTab(phase)
+                16 -> BootAnimTab(phase)
+                17 -> RemoteKeyboardTab(phase)
+                18 -> RootBranchTab(phase, "magisk")
+                19 -> RootBranchTab(phase, "twrp")
+                20 -> RootBranchTab(phase, "orangefox")
+                21 -> RootBranchTab(phase, "root")
+                22 -> BusyBoxTab(phase)
+                else -> TermuxTab(phase)
             }
         }
     }
