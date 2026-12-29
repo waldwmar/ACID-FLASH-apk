@@ -1,6 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
+- Propojení s Windows aplikací všemi cestami (nová záložka Propojení PC v Servisu): USB přes adb reverse, Wi-Fi LAN, Bluetooth RFCOMM, QR párování a vzdáleně přes internet (Tailscale/WireGuard/relay/HTTPS s tokenem); soubory a schránka oběma směry, notifikace/SMS na PC, ovládání PC, zrcadlení, zálohy do PC, průběh operací s potvrzením, najít telefon, baterie a příkazy z povoleného seznamu. Desktop endpointy nad rámec protokolu 2 se sladí později.
+- Nová záložka iPhone a iPad: offline databáze 92 modelů, detekce Apple zařízení přes OTG (VID/PID režimy normal/recovery/DFU), vlastní usbmuxd/lockdownd klient v Kotlinu, návod na spárování Důvěřovat, fotky přes PTP/MTP, návody na zálohu, aplikace a zrcadlení. Žádné obcházení Activation Lock.
+- Databáze Android zařízení offline i online (nová záložka Databáze Android): přibalená data z desktopu (55 193 zařízení, 812 specifikací, 277 523 TAC, USB VID/PID a režimy), hledání modelů a specifikací, TAC z IMEI, ROM/recovery odkazy pro zařízení a online aktualizace z GitHubu s ověřením SHA-256.
 - Boot animace totožná s Windows verzí (nová záložka Boot animace v Servisu): galerie 25 animací s náhledy a přibalenými ZIPy, vlastní soubor v libovolném formátu (obrázek/GIF/WebP/APNG/video/bootanimation.zip), automatický návrh podle zařízení (rozlišení, RAM, čip), instalace na tento telefon i druhý telefon přes OTG/ADB systemless Magisk/KernelSU/APatch modulem se zálohou a obnovením původní animace, export Xiaomi .mtz a Magisk modulu, Samsung QMG návod s exportem snímků pro Theme Designer.
 - Vzdálená bezdrátová klávesnice a myš (nová záložka Klávesnice v Servisu): psaní textu, klávesy vč. F1–F12 a modifikátorů a dotyková plocha pro připojené zařízení přes ADB (OTG i Wi-Fi), instalace pomocné IME aplikace do připojeného zařízení pro diakritiku/unicode a LAN server s tokenem pro psaní z prohlížeče jiného zařízení v stejné Wi-Fi.
 
