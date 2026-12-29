@@ -1,6 +1,7 @@
 package cz.acidflash.app
 
 import android.app.Application
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -56,9 +57,21 @@ import cz.acidflash.app.ui.ServiceScreen
 import cz.acidflash.app.ui.ToolsScreen
 
 class AcidFlashApp : Application() {
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        // ShizukuProvider jinak při startu automaticky inicializuje Sui
+        // (transakce na IActivityManager ještě před UI). Sui nepoužíváme,
+        // Shizuku binder chodí přes provider call() jako dřív.
+        // attachBaseContext běží před instalací providerů, takže to stihne.
+        runCatching {
+            rikka.shizuku.ShizukuProvider.disableAutomaticSuiInitialization()
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
-        Notifications.ensureChannel(this)
+        // Kanál notifikací nesmí shodit start aplikace.
+        runCatching { Notifications.ensureChannel(this) }
     }
 }
 
