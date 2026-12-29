@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- Oprava pádu hned po spuštění (v0.5.0 na telefonu nešla spustit): release build se už neminifikuje ani nezkracují zdroje (R8/shrink byli hlavní podezřelí, větší APK je menší zlo), Shizuku provider při startu neinicializuje Sui, keep pravidla pro skutečné balíčky rikka.shizuku/moe.shizuku, startovací kód (notifikace, preference, senzory, Matrix rain) je ošetřený proti výjimkám.
+- Opravené offline katalogy .gz: AGP je při balení rozbaloval a odstraňoval příponu, takže Databáze Android a retro modely by na zařízení nenašly soubor. Assety jsou teď .gzip a kód je tak otevírá.
+
 ## 0.5.0
 - Propojení s Windows aplikací všemi cestami (nová záložka Propojení PC v Servisu): USB přes adb reverse, Wi-Fi LAN, Bluetooth RFCOMM, QR párování a vzdáleně přes internet (Tailscale/WireGuard/relay/HTTPS s tokenem); soubory a schránka oběma směry, notifikace/SMS na PC, ovládání PC, zrcadlení, zálohy do PC, průběh operací s potvrzením, najít telefon, baterie a příkazy z povoleného seznamu. Desktop endpointy nad rámec protokolu 2 se sladí později.
 - Nová záložka iPhone a iPad: offline databáze 92 modelů, detekce Apple zařízení přes OTG (VID/PID režimy normal/recovery/DFU), vlastní usbmuxd/lockdownd klient v Kotlinu, návod na spárování Důvěřovat, fotky přes PTP/MTP, návody na zálohu, aplikace a zrcadlení. Žádné obcházení Activation Lock.
