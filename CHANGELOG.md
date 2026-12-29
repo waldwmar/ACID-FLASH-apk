@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- Boot animace totožná s Windows verzí (nová záložka Boot animace v Servisu): galerie 25 animací s náhledy a přibalenými ZIPy, vlastní soubor v libovolném formátu (obrázek/GIF/WebP/APNG/video/bootanimation.zip), automatický návrh podle zařízení (rozlišení, RAM, čip), instalace na tento telefon i druhý telefon přes OTG/ADB systemless Magisk/KernelSU/APatch modulem se zálohou a obnovením původní animace, export Xiaomi .mtz a Magisk modulu, Samsung QMG návod s exportem snímků pro Theme Designer.
+- Vzdálená bezdrátová klávesnice a myš (nová záložka Klávesnice v Servisu): psaní textu, klávesy vč. F1–F12 a modifikátorů a dotyková plocha pro připojené zařízení přes ADB (OTG i Wi-Fi), instalace pomocné IME aplikace do připojeného zařízení pro diakritiku/unicode a LAN server s tokenem pro psaní z prohlížeče jiného zařízení v stejné Wi-Fi.
+
+- Nové větve Magisk, TWRP, OrangeFox, Root, BusyBox a Termux v Servisu: funkce a databáze z offline katalogů, všechny dostupné moduly (offline katalog + online Magisk Modules Alt Repo, stažení a instalace na tento i druhý telefon, zapnutí/vypnutí/odebrání modulů), automatizované plány instalace recovery podle codename, automatizační skripty a české návody. BusyBox: katalog 390 appletů se spuštěním lokálně i na druhém telefonu. Termux pečlivě: katalog 129 balíčků podle kategorií s instalací přes RUN_COMMAND, 54 příkazů vč. Termux:API, 12 automatizačních skriptů (uložení i spuštění), addony a české návody.
+
 ## 0.4.0
 - Balíček 1 Správa obsahu (nová záložka Obsah v Servisu, vlastní implementace podle vzoru MobileGo/MoboPlay/HiSuite a sledování procesů z Bugjaegeru): procesy druhého telefonu s ukončením, kontakty s hledáním duplicit a importem/exportem vCard, SMS správa a odesílání, galerie fotek/videí, hudba, vyzvánění a tapety (místní i druhý telefon), přesun aplikací na SD kartu, čištění místa a velké soubory, převod obrázků JPEG/PNG/WebP vestavěným kodekem (video/hudba návod na desktop ffmpeg).
 - Balíček 2 Přenos a zálohy (nová záložka Přenos): přenos telefon–telefon jedním kliknutím oběma směry vč. WhatsAppu a chatů jako souborů zálohy, selektivní záloha a obnova po kategoriích, obnova smazaných dat z koše médií/úložiště a ze zálohy, bezpečné vymazání souborů a příprava na prodej s potvrzením VYMAZAT (factory reset druhého telefonu), bezdrátová záloha podle plánu jen na Wi-Fi.
