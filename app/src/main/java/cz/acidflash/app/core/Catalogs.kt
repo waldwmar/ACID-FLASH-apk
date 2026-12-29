@@ -17,7 +17,9 @@ object Catalogs {
         when {
             updated.exists() -> updated.readText()
             name.endsWith(".gz") -> GZIPInputStream(
-                context.assets.open("catalogs/$name")
+                // V assets je soubor jako .gzip: .gz AGP při balení rozbalí
+                // a příponu odstraní, takže by se nenašel.
+                context.assets.open("catalogs/" + name.replace(".gz", ".gzip"))
             ).bufferedReader().readText()
             else -> context.assets.open("catalogs/$name").bufferedReader().readText()
         }

@@ -87,12 +87,15 @@ enum class RainMode { ANIMATED, STATIC, OFF }
 class Prefs(context: Context) {
     private val sp = context.getSharedPreferences("acid", Context.MODE_PRIVATE)
     var rainMode: RainMode
-        get() = RainMode.valueOf(sp.getString("rain", RainMode.ANIMATED.name)!!)
+        // Poškozená/importovaná hodnota nesmí shodit start aplikace.
+        get() = runCatching {
+            RainMode.valueOf(sp.getString("rain", RainMode.ANIMATED.name)!!)
+        }.getOrDefault(RainMode.ANIMATED)
         set(v) = sp.edit().putString("rain", v.name).apply()
 
     /** Počet kliknutí pro posun odstínů – drží barvy i po restartu aplikace. */
     var hueClicks: Int
-        get() = sp.getInt("hueClicks", 0)
+        get() = runCatching { sp.getInt("hueClicks", 0) }.getOrDefault(0)
         set(v) = sp.edit().putInt("hueClicks", v).apply()
 }
 
@@ -148,6 +151,7 @@ fun MatrixRain(mode: RainMode, modifier: Modifier = Modifier) {
     val measurer: TextMeasurer = rememberTextMeasurer()
     val columns = remember { List(28) { Random.nextFloat() } }
     Canvas(modifier.fillMaxSize()) {
+        if (size.width <= 0f || size.height <= 0f) return@Canvas
         val colWidth = size.width / columns.size
         val rowHeight = 26f
         val rows = (size.height / rowHeight).toInt() + 2

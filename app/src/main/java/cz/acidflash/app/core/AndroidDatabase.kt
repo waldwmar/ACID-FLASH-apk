@@ -587,7 +587,9 @@ class AndroidDatabase private constructor(private val sources: Sources) {
                 return if (updated.isFile && updated.length() > 0) {
                     updated.inputStream()
                 } else {
-                    context.assets.open("catalogs/$name")
+                    // V assets je soubor jako .gzip: .gz AGP při balení
+                    // rozbalí a příponu odstraní, takže by se nenašel.
+                    context.assets.open("catalogs/" + name.replace(".gz", ".gzip"))
                 }
             }
             return Sources(
@@ -741,7 +743,7 @@ class AndroidDatabase private constructor(private val sources: Sources) {
         private fun openEffective(context: Context, name: String): InputStream {
             val updated = File(context.filesDir, "catalogs/$name")
             return if (updated.isFile && updated.length() > 0) updated.inputStream()
-            else context.assets.open("catalogs/$name")
+            else context.assets.open("catalogs/" + name.replace(".gz", ".gzip"))
         }
 
         private fun download(url: String, maxBytes: Int): ByteArray {
