@@ -135,7 +135,14 @@ private fun SensorReadout() {
     val context = LocalContext.current
     var text by remember { mutableStateOf("Senzory: čekám na data…") }
     DisposableEffect(Unit) {
-        val manager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        // Senzory jsou jen diagnostika – jejich selhání nesmí shodit start.
+        val manager = runCatching {
+            context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+        }.getOrNull()
+        if (manager == null) {
+            text = "Senzory: nejsou dostupné."
+            return@DisposableEffect onDispose { }
+        }
         val listener = object : SensorEventListener {
             override fun onSensorChanged(event: SensorEvent) {
                 val name = when (event.sensor.type) {
@@ -149,11 +156,13 @@ private fun SensorReadout() {
             override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
         }
         listOf(Sensor.TYPE_ACCELEROMETER, Sensor.TYPE_LIGHT, Sensor.TYPE_PROXIMITY).forEach { type ->
-            manager.getDefaultSensor(type)?.let {
-                manager.registerListener(listener, it, SensorManager.SENSOR_DELAY_UI)
+            runCatching {
+                manager.getDefaultSensor(type)?.let {
+                    manager.registerListener(listener, it, SensorManager.SENSOR_DELAY_UI)
+                }
             }
         }
-        onDispose { manager.unregisterListener(listener) }
+        onDispose { runCatching { manager.unregisterListener(listener) } }
     }
     Text(text)
 }
