@@ -77,7 +77,8 @@ private val SERVICE_TABS = listOf(
     "Diagnostika", "Bezdrátově", "Migrace", "Protokol", "ROM katalogy",
     "Obrazovka", "Zálohy", "Obsah", "Přenos", "Systém", "iDroid",
     "Boot animace", "Klávesnice", "Magisk", "TWRP", "OrangeFox",
-    "Root", "BusyBox", "Termux",
+    "Root", "BusyBox", "Termux", "Propojení PC", "iPhone a iPad",
+    "Databáze Android",
 )
 
 /**
@@ -132,7 +133,10 @@ fun ServiceScreen(phase: Float) {
                 20 -> RootBranchTab(phase, "orangefox")
                 21 -> RootBranchTab(phase, "root")
                 22 -> BusyBoxTab(phase)
-                else -> TermuxTab(phase)
+                23 -> TermuxTab(phase)
+                24 -> PcConnectionScreen(phase)
+                25 -> AppleScreen(phase)
+                else -> AndroidDatabaseScreen(phase)
             }
         }
     }
