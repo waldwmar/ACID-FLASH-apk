@@ -4,6 +4,7 @@
 
     <!-- Párování a komunikace s PC v místní síti -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="com.termux.permission.RUN_COMMAND" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- Zálohování bez rootu (oprávnění se žádají až při akci) -->
