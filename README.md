@@ -84,10 +84,45 @@ a některé funkce vyžadující novější Android se samy vypnou.
 
 Release podpis: keystore se nikdy neukládá do gitu. CI ho bere z GitHub Secrets
 (`ACID_KEYSTORE_BASE64`, `ACID_KEYSTORE_PASSWORD`, `ACID_KEY_ALIAS`, `ACID_KEY_PASSWORD`),
-lokálně z `keystore.properties`. Bez keystore se release podepíše debug klíčem (jen pro testování).
+lokálně z `keystore.properties` (vzor: `keystore.properties.example`).
+Bez keystore se release podepíše debug klíčem (jen pro testování).
+Vytvoření keystore, záloha, secrety a přechod z debug klíče (jednorázová
+přeinstalace) popisuje [docs/RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md).
 
 GitHub Actions: `android-build.yml` staví a testuje při každém pushi,
 `release.yml` vydává podepsané APK do GitHub Release.
+
+## Bezpečnost
+
+- **Data aplikace se nezálohují do cloudu ani nepřenášejí na nový telefon.**
+  Manifest má `allowBackup=false` a pravidla `res/xml/backup_rules.xml` /
+  `data_extraction_rules.xml` vylučují veškerá data z cloudové zálohy
+  i přímého přenosu mezi zařízeními. Párovací tokeny k PC, soukromý ADB klíč,
+  makra ani zálohy telefonu tak přes systémovou zálohu nikdy neopustí telefon.
+  Důsledek: po přeinstalaci/výměně telefonu je potřeba znovu spárovat PC přes QR,
+  případně obnovit vlastní export nastavení ze sekce Expert (ten tokeny obsahuje –
+  soubor hlídej jako heslo).
+- **HTTP (cleartext) jen pro párování s vlastním PC.** Desktopový server zatím
+  nemá TLS certifikát, který by telefon ověřil, takže párování v místní síti,
+  přes VPN (Tailscale/WireGuard) a USB tunel (`127.0.0.1`, adb reverse) běží
+  přes HTTP s párovacím tokenem v hlavičce `X-Acid-Token`. Explicitní
+  `res/xml/network_security_config.xml` to přiznává a pro HTTPS věří jen
+  systémovým certifikačním autoritám (ne uživatelsky doinstalovaným CA).
+  Užší config nejde: umí povolovat jen názvy domén, ne privátní IP rozsahy,
+  a adresa PC je libovolná LAN/VPN IP z QR kódu nebo ručního zadání.
+  Ochranu veřejného internetu drží kód: ručně zadané vzdálené připojení
+  odmítá holé HTTP na veřejnou adresu (jen HTTPS nebo privátní/VPN adresa),
+  veřejná adresa bez schématu se bere jako HTTPS a veřejné zdroje
+  (GitHub aktualizace/katalogy, stahování modulů) jsou pevně HTTPS včetně
+  odmítnutí přesměrování na HTTP. QR párování bere adresu z QR kódu desktopu –
+  skenuj jen QR z vlastního PC a páruj jen na důvěryhodné Wi-Fi, VPN nebo USB;
+  na cizí síti by token šel v čitelné podobě. Až desktop nabídne TLS
+  s ověřitelným certifikátem (např. otisk v QR kódu), cleartext se zpřísní.
+- **Citlivé operace z PC se potvrzují na telefonu** a token zná jen spárovaný
+  telefon a desktop.
+- **Release podpis** vlastním klíčem řeší [docs/RELEASE_SIGNING.md](docs/RELEASE_SIGNING.md);
+  keystore ani hesla nikdy nepatří do gitu (`.gitignore` je kryje, vzor bez
+  hodnot je `keystore.properties.example`).
 
 ## Zásady
 
