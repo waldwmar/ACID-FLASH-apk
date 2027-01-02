@@ -3,7 +3,7 @@
      a na API 23 by služba nešla použít, proto ji legacy varianta nemá. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <application>
+    <uses-sdk tools:overrideLibrary="rikka.shizuku.provider, rikka.shizuku.api" />    <application>
         <service android:name=".ui.BackupTileService" tools:node="remove" />
     </application>
 </manifest>
