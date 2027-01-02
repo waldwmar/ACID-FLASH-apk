@@ -6,14 +6,22 @@ přímo v telefonu.
 
 ## Které APK stáhnout
 
-Release obsahuje čtyři instalační soubory podle architektury telefonu:
+V každém Release si vyber **přesné sestavení** ve dvou krocích:
+1. řádek podle verze Androidu v telefonu (Nastavení → O telefonu),
+2. sloupec podle architektury (když nevíš, `universal` funguje všude).
 
-- `ACID-FLASH-<verze>-arm64-v8a.apk` – skoro všechny dnešní telefony (64bit ARM)
-- `ACID-FLASH-<verze>-armeabi-v7a.apk` – starší 32bit ARM telefony
-- `ACID-FLASH-<verze>-x86_64.apk` – emulátory a x86 zařízení
-- `ACID-FLASH-<verze>-universal.apk` – univerzální, funguje všude; když si nejsi jistý, stáhni tuhle
+| Tvůj Android | Sestavení | arm64-v8a (dnešní telefony) | armeabi-v7a (starší 32bit) | x86_64 (emulátor) | universal |
+|---|---|---|---|---|---|
+| **6–7** (API 23–25) | legacy | `…-android6-7-legacy-arm64-v8a.apk` | `…-android6-7-legacy-armeabi-v7a.apk` | `…-android6-7-legacy-x86_64.apk` | `…-android6-7-legacy-universal.apk` |
+| **8–15** (API 26–35) | standard | `…-android8-15-standard-arm64-v8a.apk` | `…-android8-15-standard-armeabi-v7a.apk` | `…-android8-15-standard-x86_64.apk` | `…-android8-15-standard-universal.apk` |
+| **16–17** (API 36–37) | modern | `…-android16-17-modern-arm64-v8a.apk` | `…-android16-17-modern-armeabi-v7a.apk` | `…-android16-17-modern-x86_64.apk` | `…-android16-17-modern-universal.apk` |
 
-Aktualizace uvnitř aplikace si správnou variantu pro tvůj telefon vybere sama.
+Celý název je vždy `ACID-FLASH-<verze>-<android>-<architektura>.apk`,
+např. `ACID-FLASH-0.6.0-android6-7-legacy-armeabi-v7a.apk`.
+Aktualizace uvnitř aplikace si přesnou variantu pro tvůj Android
+i architekturu vybere sama. Legacy varianta nemá rychlou dlaždici
+(TileService je až od Androidu 7.0/API 24, na Androidu 6 chybí)
+a některé funkce vyžadující novější Android se samy vypnou.
 
 ## Funkce
 
@@ -61,15 +69,17 @@ Aktualizace uvnitř aplikace si správnou variantu pro tvůj telefon vybere sama
 
 ## Požadavky
 
-- Android 8.0 (API 26) a novější.
+- Android 6.0 (API 23) a novější podle zvoleného sestavení výše (legacy / standard / modern).
 - Pro párování: desktopová ACID FLASH na stejné Wi-Fi síti.
 - Shizuku a root jsou volitelné vrstvy; bez nich funguje záloha, diagnostika a katalogy.
 
 ## Sestavení
 
 ```bash
-./gradlew assembleDebug      # debug APK
-./gradlew assembleRelease    # release APK
+./gradlew assembleLegacyDebug    # Android 6–7
+./gradlew assembleStandardDebug  # Android 8–15
+./gradlew assembleModernDebug    # Android 16–17
+./gradlew assembleRelease        # všechny varianty × architektury
 ```
 
 Release podpis: keystore se nikdy neukládá do gitu. CI ho bere z GitHub Secrets
