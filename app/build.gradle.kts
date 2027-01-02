@@ -108,7 +108,7 @@ android.applicationVariants.all {
     outputs.all {
         val abi = filters.find { it.filterType == "ABI" }?.identifier
         val base = android.defaultConfig.versionCode ?: 1
-        versionCodeOverride = base * 10 + (abiVersionCodes[abi] ?: 0)
+        (this as com.android.build.gradle.api.ApkVariantOutput).versionCodeOverride = base * 10 + (abiVersionCodes[abi] ?: 0)
     }
 }
 
