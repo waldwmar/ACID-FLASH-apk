@@ -64,7 +64,7 @@ object Updates {
                 }
             }
         }
-        val chosen = pickApkAsset(apkAssets, Build.SUPPORTED_ABIS.toList())
+        val chosen = pickApkAsset(apkAssets, Build.SUPPORTED_ABIS.toList(), Build.VERSION.SDK_INT)
         val apkUrl = chosen?.second
         val apkName = chosen?.first
         val apkSize = chosen?.third ?: 0L
@@ -80,20 +80,29 @@ object Updates {
     }
 
     /**
-     * Z APK assetů vydání vybere variantu pro podporovaná ABI telefonu
-     * (v pořadí preference telefonu), jinak univerzální, jinak první APK
-     * (starší vydání s jedním souborem bez přípony architektury).
+     * Z APK assetů vydání vybere přesnou variantu pro tento telefon:
+     * nejdřív podle verze Androidu (legacy 6–7 / standard 8–15 /
+     * modern 16–17), pak podle architektury, jinak univerzální téže
+     * řady, jinak starší vydání bez rozlišení Androidu.
      */
     fun pickApkAsset(
         apkAssets: List<Triple<String, String, Long>>,
         supportedAbis: List<String>,
+        sdkInt: Int = 35,
     ): Triple<String, String, Long>? {
+        val range = when {
+            sdkInt <= 25 -> "android6-7-legacy"
+            sdkInt >= 36 -> "android16-17-modern"
+            else -> "android8-15-standard"
+        }
+        val inRange = apkAssets.filter { it.first.contains(range, ignoreCase = true) }
+        val pool = inRange.ifEmpty { apkAssets }
         for (abi in supportedAbis) {
-            apkAssets.firstOrNull { it.first.contains("-$abi.apk", ignoreCase = true) }
+            pool.firstOrNull { it.first.contains("-$abi.apk", ignoreCase = true) }
                 ?.let { return it }
         }
-        return apkAssets.firstOrNull { it.first.contains("-universal.apk", ignoreCase = true) }
-            ?: apkAssets.firstOrNull()
+        return pool.firstOrNull { it.first.contains("-universal.apk", ignoreCase = true) }
+            ?: pool.firstOrNull()
     }
 
     fun isNewer(release: ReleaseInfo, currentVersion: String): Boolean =

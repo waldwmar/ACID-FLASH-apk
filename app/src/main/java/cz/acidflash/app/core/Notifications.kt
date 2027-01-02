@@ -3,12 +3,15 @@ package cz.acidflash.app.core
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.os.Build
 import androidx.core.app.NotificationCompat
 
 object Notifications {
     private const val CHANNEL = "operations"
 
     fun ensureChannel(context: Context) {
+        // NotificationChannel existuje až od Androidu 8 (API 26).
+        if (Build.VERSION.SDK_INT < 26) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         if (manager.getNotificationChannel(CHANNEL) == null) {
             manager.createNotificationChannel(

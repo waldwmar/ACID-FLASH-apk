@@ -672,9 +672,14 @@ object PhoneRing {
             @Suppress("DEPRECATION")
             context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
         }
-        vibrator?.vibrate(
-            VibrationEffect.createWaveform(longArrayOf(0, 600, 400, 600, 400), 0),
-        )
+        if (Build.VERSION.SDK_INT >= 26) {
+            vibrator?.vibrate(
+                VibrationEffect.createWaveform(longArrayOf(0, 600, 400, 600, 400), 0),
+            )
+        } else {
+            @Suppress("DEPRECATION")
+            vibrator?.vibrate(longArrayOf(0, 600, 400, 600, 400), 0)
+        }
     }
 
     fun stop() {
@@ -1142,7 +1147,11 @@ class PcConnectionClient(val endpoint: PcEndpoint) {
                     @Suppress("DEPRECATION")
                     context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
                 }
-                vibrator.vibrate(VibrationEffect.createOneShot(500, VibrationEffect.DEFAULT_AMPLITUDE))
+                if (Build.VERSION.SDK_INT >= 26) {
+                    vibrator.vibrate(VibrationEffect.createOneShot(500, VibrationEffect.DEFAULT_AMPLITUDE))
+                } else {
+                    @Suppress("DEPRECATION") vibrator.vibrate(500)
+                }
                 "Telefon zavibroval."
             }
             PcIncomingType.BATTERY -> sendBattery(context).summaryCs()
