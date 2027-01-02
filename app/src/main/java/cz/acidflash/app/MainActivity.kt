@@ -104,10 +104,10 @@ fun AcidRoot() {
                     Section.HOME to AcidIcons.Home,
                     Section.BACKUP to AcidIcons.Backup,
                     Section.TOOLS to AcidIcons.Tools,
-                    Section.CATALOGS to AcidIcons.Catalog,
-                    Section.PC to AcidIcons.Pc,
-                    Section.EXPERT to AcidIcons.Expert,
-                    Section.SERVICE to AcidIcons.Service,
+                    Section.CATALOGS to AcidIcons.Catalogs,
+                    Section.PC to AcidIcons.Computer,
+                    Section.EXPERT to AcidIcons.Terminal,
+                    Section.SERVICE to AcidIcons.Usb,
                 )
                 for ((item, icon) in items) {
                     val color = sectionColor(item, phase)
