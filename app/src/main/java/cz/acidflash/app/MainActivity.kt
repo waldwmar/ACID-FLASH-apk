@@ -12,14 +12,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Backup
-import androidx.compose.material.icons.filled.Build
-import androidx.compose.material.icons.filled.Computer
-import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.Terminal
-import androidx.compose.material.icons.filled.Usb
+import cz.acidflash.app.ui.AcidIcons
+
+
+
+
+
+
+
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -101,13 +101,13 @@ fun AcidRoot() {
         bottomBar = {
             NavigationBar(containerColor = Color(0xF20B120E)) {
                 val items = listOf(
-                    Section.HOME to Icons.Filled.Home,
-                    Section.BACKUP to Icons.Filled.Backup,
-                    Section.TOOLS to Icons.Filled.Build,
-                    Section.CATALOGS to Icons.Filled.MenuBook,
-                    Section.PC to Icons.Filled.Computer,
-                    Section.EXPERT to Icons.Filled.Terminal,
-                    Section.SERVICE to Icons.Filled.Usb,
+                    Section.HOME to AcidIcons.Home,
+                    Section.BACKUP to AcidIcons.Backup,
+                    Section.TOOLS to AcidIcons.Tools,
+                    Section.CATALOGS to AcidIcons.Catalog,
+                    Section.PC to AcidIcons.Pc,
+                    Section.EXPERT to AcidIcons.Expert,
+                    Section.SERVICE to AcidIcons.Service,
                 )
                 for ((item, icon) in items) {
                     val color = sectionColor(item, phase)
