@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Legacy Android 6–7: rychlá dlaždice (TileService) existuje až od API 24
+     a na API 23 by služba nešla použít, proto ji legacy varianta nemá. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <service android:name=".ui.BackupTileService" tools:node="remove" />
+    </application>
+</manifest>
