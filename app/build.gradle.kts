@@ -25,8 +25,8 @@ android {
         minSdk = 23
         targetSdk = 35
         multiDexEnabled = true
-        versionCode = 601
-        versionName = "0.6.1"
+        versionCode = 600
+        versionName = "0.6.0"
         vectorDrawables { useSupportLibrary = true }
     }
 
