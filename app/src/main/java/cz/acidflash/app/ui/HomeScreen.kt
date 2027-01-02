@@ -99,7 +99,11 @@ fun HomeScreen(
             Row {
                 AcidButton(Section.HOME, phase, "Vibrace") {
                     val vibrator = context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-                    vibrator.vibrate(VibrationEffect.createOneShot(400, VibrationEffect.DEFAULT_AMPLITUDE))
+                    if (android.os.Build.VERSION.SDK_INT >= 26) {
+                        vibrator.vibrate(VibrationEffect.createOneShot(400, VibrationEffect.DEFAULT_AMPLITUDE))
+                    } else {
+                        @Suppress("DEPRECATION") vibrator.vibrate(400)
+                    }
                     diag = "Vibrace spuštěna."
                 }
                 AcidButton(Section.HOME, phase, "Reproduktor") {
