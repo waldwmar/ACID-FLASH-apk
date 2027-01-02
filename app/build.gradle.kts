@@ -132,8 +132,8 @@ android {
 }
 
 // Každá ABI varianta musí mít vlastní versionCode, jinak ji Android
-// nevezme jako aktualizaci jiné varianty. Základ se násobí deseti
-// (0.5.1 = 501 -> 501x), takže další verze (502 -> 502x) je vždy vyšší
+// nevezme jako aktualizaci jiné varianty. Základ se násobí stem
+// (0.6.0 = 600 -> 600xx), takže další verze (601 -> 601xx) je vždy vyšší
 // než všechny varianty předchozí.
 val abiVersionCodes = mapOf(
     "armeabi-v7a" to 1,
@@ -146,7 +146,7 @@ android.applicationVariants.all {
     outputs.all {
         val abi = filters.find { it.filterType == "ABI" }?.identifier
         val base = android.defaultConfig.versionCode ?: 1
-        // např. 0.5.1 legacy arm64 = 50112, standard universal = 50120
+        // např. 0.6.0 legacy arm64 = 60012, standard universal = 60020
         (this as com.android.build.gradle.api.ApkVariantOutput).versionCodeOverride =
             base * 100 + flavorCode * 10 + (abiVersionCodes[abi] ?: 0)
     }
@@ -160,7 +160,10 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
+    // Ikony spodní navigace jsou vlastní vektory (ui/AcidIcons.kt).
+    // material-icons-extended obsahovala tisíce ikon kvůli sedmi
+    // použitým a zbytečně nafukovala APK; bez minifikace (viz výše)
+    // je odstranění závislosti bezpečné zmenšení bez rizika pádu.
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
