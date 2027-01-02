@@ -33,6 +33,18 @@ class UpdatesTest {
     }
 
     @Test
+    fun picksExactAndroidRange() {
+        val all = listOf(
+            Triple("ACID-FLASH-0.6.0-android6-7-legacy-armeabi-v7a.apk", "legacy", 1L),
+            Triple("ACID-FLASH-0.6.0-android8-15-standard-arm64-v8a.apk", "standard", 1L),
+            Triple("ACID-FLASH-0.6.0-android16-17-modern-arm64-v8a.apk", "modern", 1L),
+        )
+        assertEquals("legacy", Updates.pickApkAsset(all, listOf("armeabi-v7a"), 23)?.second)
+        assertEquals("standard", Updates.pickApkAsset(all, listOf("arm64-v8a"), 35)?.second)
+        assertEquals("modern", Updates.pickApkAsset(all, listOf("arm64-v8a"), 37)?.second)
+    }
+
+    @Test
     fun oldSingleApkStillWorks() {
         val old = listOf(Triple("ACID-FLASH-0.5.1.apk", "url", 1L))
         assertEquals("ACID-FLASH-0.5.1.apk", Updates.pickApkAsset(old, listOf("arm64-v8a"))?.first)
