@@ -65,6 +65,20 @@ android {
         }
     }
 
+    // Instalační APK podle architektury telefonu + univerzální varianta.
+    // Každý split nese jen nativní knihovny svého ABI (pokud je závislosti
+    // mají), univerzální obsahuje všechny. Názvy souborů v release:
+    // ACID-FLASH-<verze>-arm64-v8a.apk / -armeabi-v7a.apk / -x86_64.apk /
+    // -universal.apk (viz .github/workflows/release.yml).
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = true
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -78,6 +92,23 @@ android {
     }
     packaging {
         resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    }
+}
+
+// Každá ABI varianta musí mít vlastní versionCode, jinak ji Android
+// nevezme jako aktualizaci jiné varianty. Základ se násobí deseti
+// (0.5.1 = 501 -> 501x), takže další verze (502 -> 502x) je vždy vyšší
+// než všechny varianty předchozí.
+val abiVersionCodes = mapOf(
+    "armeabi-v7a" to 1,
+    "arm64-v8a" to 2,
+    "x86_64" to 3,
+)
+android.applicationVariants.all {
+    outputs.all {
+        val abi = filters.find { it.filterType == "ABI" }?.identifier
+        val base = android.defaultConfig.versionCode ?: 1
+        versionCodeOverride = base * 10 + (abiVersionCodes[abi] ?: 0)
     }
 }
 
