@@ -21,10 +21,12 @@ android {
 
     defaultConfig {
         applicationId = "cz.acidflash.app"
-        minSdk = 26
+        // Výchozí hodnoty přepisují product flavors níže podle Androidu.
+        minSdk = 23
         targetSdk = 35
-        versionCode = 502
-        versionName = "0.5.2"
+        multiDexEnabled = true
+        versionCode = 501
+        versionName = "0.5.1"
         vectorDrawables { useSupportLibrary = true }
     }
 
@@ -37,6 +39,38 @@ android {
                 keyAlias = signingValue("ACID_KEY_ALIAS")
                 keyPassword = signingValue("ACID_KEY_PASSWORD")
             }
+        }
+    }
+
+    // Přehledné sestavení podle verze Androidu. Uživatel si v Release
+    // vybere řádek podle svého Androidu a architektury (viz README).
+    // legacy: Android 6–7, standard: Android 8–15, modern: Android 16–17.
+    flavorDimensions += "android"
+    productFlavors {
+        create("legacy") {
+            dimension = "android"
+            minSdk = 23
+            targetSdk = 28
+            versionNameSuffix = "-android6-7-legacy"
+            buildConfigField("String", "ANDROID_RANGE", "\"Android 6-7 (API 23-25)\"")
+        }
+        create("standard") {
+            dimension = "android"
+            minSdk = 26
+            targetSdk = 35
+            versionNameSuffix = "-android8-15-standard"
+            buildConfigField("String", "ANDROID_RANGE", "\"Android 8-15 (API 26-35)\"")
+        }
+        create("modern") {
+            dimension = "android"
+            // Android 16 = API 36, Android 17 = API 37. Sestavení zatím
+            // cílí na API 35 (AGP 8.7.3 neumí compileSdk 37), na Androidu
+            // 16/17 běží v režimu kompatibility; minSdk zaručí, že se
+            // moderní varianta nenainstaluje na starší telefon omylem.
+            minSdk = 36
+            targetSdk = 35
+            versionNameSuffix = "-android16-17-modern"
+            buildConfigField("String", "ANDROID_RANGE", "\"Android 16-17 (API 36-37)\"")
         }
     }
 
@@ -82,9 +116,11 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // Java 8+ API (java.util.Base64 aj.) i na Androidu 6.
+        isCoreLibraryDesugaringEnabled = true
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     androidResources {
         // Už zkomprimovaná data v assets se nemají znovu komprimovat.
         // Katalogy jsou .gzip (ne .gz, to AGP při balení rozbalí).
@@ -104,11 +140,15 @@ val abiVersionCodes = mapOf(
     "arm64-v8a" to 2,
     "x86_64" to 3,
 )
+val flavorVersionCodes = mapOf("legacy" to 1, "standard" to 2, "modern" to 3)
 android.applicationVariants.all {
+    val flavorCode = flavorVersionCodes[flavorName] ?: 0
     outputs.all {
         val abi = filters.find { it.filterType == "ABI" }?.identifier
         val base = android.defaultConfig.versionCode ?: 1
-        (this as com.android.build.gradle.api.ApkVariantOutput).versionCodeOverride = base * 10 + (abiVersionCodes[abi] ?: 0)
+        // např. 0.5.1 legacy arm64 = 50112, standard universal = 50120
+        (this as com.android.build.gradle.api.ApkVariantOutput).versionCodeOverride =
+            base * 100 + flavorCode * 10 + (abiVersionCodes[abi] ?: 0)
     }
 }
 
@@ -123,8 +163,14 @@ dependencies {
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
-    // QR skenování a generování (párování s PC, servisní štítky)
-    implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    // QR skenování: zxing:core 3.4 vyžaduje API 24+, legacy proto 3.3.0.
+    "legacyImplementation"("com.journeyapps:zxing-android-embedded:4.3.0") {
+        isTransitive = false
+    }
+    "legacyImplementation"("com.google.zxing:core:3.3.0")
+    "standardImplementation"("com.journeyapps:zxing-android-embedded:4.3.0")
+    "modernImplementation"("com.journeyapps:zxing-android-embedded:4.3.0")
     // Animované náhledy boot animací (GIF)
     implementation("io.coil-kt:coil-compose:2.7.0")
     implementation("io.coil-kt:coil-gif:2.7.0")
@@ -134,4 +180,3 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
 }
-    
