@@ -19,11 +19,11 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
       - name: Unit tests
-        run: bash ./gradlew testDebugUnitTest
+        run: bash ./gradlew testLegacyDebugUnitTest testStandardDebugUnitTest testModernDebugUnitTest
       - name: Build debug APK
-        run: bash ./gradlew assembleDebug
+        run: bash ./gradlew assembleLegacyDebug assembleStandardDebug assembleModernDebug
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: ACID-FLASH-APK-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/**/debug/*.apk
