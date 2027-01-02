@@ -4,6 +4,17 @@ Android aplikace úzce provázaná s desktopovou [ACID FLASH](https://github.com
 Desktop je mozek pro flashování a servis, mobil je jeho dálkové ovládání, senzor a zálohovací agent
 přímo v telefonu.
 
+## Které APK stáhnout
+
+Release obsahuje čtyři instalační soubory podle architektury telefonu:
+
+- `ACID-FLASH-<verze>-arm64-v8a.apk` – skoro všechny dnešní telefony (64bit ARM)
+- `ACID-FLASH-<verze>-armeabi-v7a.apk` – starší 32bit ARM telefony
+- `ACID-FLASH-<verze>-x86_64.apk` – emulátory a x86 zařízení
+- `ACID-FLASH-<verze>-universal.apk` – univerzální, funguje všude; když si nejsi jistý, stáhni tuhle
+
+Aktualizace uvnitř aplikace si správnou variantu pro tvůj telefon vybere sama.
+
 ## Funkce
 
 - **Vzhled jako desktop** – Matrix rain pozadí (animované/nehybné/vypnuto), písmo JetBrains Mono

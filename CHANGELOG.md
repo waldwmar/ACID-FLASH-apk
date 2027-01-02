@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Instalační APK rozdělená podle architektury telefonu: release nově obsahuje arm64-v8a, armeabi-v7a, x86_64 a univerzální variantu s jasnými názvy souborů. Aktualizace uvnitř aplikace vybírá variantu podle ABI telefonu, jinak univerzální.
 - Oprava pádu hned po spuštění (v0.5.0 na telefonu nešla spustit): release build se už neminifikuje ani nezkracují zdroje (R8/shrink byli hlavní podezřelí, větší APK je menší zlo), Shizuku provider při startu neinicializuje Sui, keep pravidla pro skutečné balíčky rikka.shizuku/moe.shizuku, startovací kód (notifikace, preference, senzory, Matrix rain) je ošetřený proti výjimkám.
 - Opravené offline katalogy .gz: AGP je při balení rozbaloval a odstraňoval příponu, takže Databáze Android a retro modely by na zařízení nenašly soubor. Assety jsou teď .gzip a kód je tak otevírá.
 
