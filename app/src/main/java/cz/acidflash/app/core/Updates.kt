@@ -2,6 +2,7 @@ package cz.acidflash.app.core
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import androidx.core.content.FileProvider
 import org.json.JSONObject
 import java.io.File
@@ -46,20 +47,27 @@ object Updates {
         if (code !in 200..299) throw IllegalStateException("GitHub odpověděl $code")
         val root = JSONObject(text)
         val assets = root.optJSONArray("assets")
-        var apkUrl: String? = null
-        var apkName: String? = null
-        var apkSize = 0L
+        // Release obsahuje APK podle architektury (arm64-v8a, armeabi-v7a,
+        // x86_64) plus univerzální. Vyber variantu pro tento telefon,
+        // ne prostě první .apk v seznamu.
+        val apkAssets = mutableListOf<Triple<String, String, Long>>()
         if (assets != null) {
             for (i in 0 until assets.length()) {
                 val asset = assets.getJSONObject(i)
-                if (asset.optString("name").endsWith(".apk", ignoreCase = true)) {
-                    apkUrl = asset.optString("browser_download_url")
-                    apkName = asset.optString("name")
-                    apkSize = asset.optLong("size")
-                    break
+                val name = asset.optString("name")
+                if (name.endsWith(".apk", ignoreCase = true)) {
+                    apkAssets += Triple(
+                        name,
+                        asset.optString("browser_download_url"),
+                        asset.optLong("size"),
+                    )
                 }
             }
         }
+        val chosen = pickApkAsset(apkAssets, Build.SUPPORTED_ABIS.toList())
+        val apkUrl = chosen?.second
+        val apkName = chosen?.first
+        val apkSize = chosen?.third ?: 0L
         return ReleaseInfo(
             tag = root.optString("tag_name"),
             name = root.optString("name"),
@@ -69,6 +77,23 @@ object Updates {
             apkName = apkName,
             apkSize = apkSize,
         )
+    }
+
+    /**
+     * Z APK assetů vydání vybere variantu pro podporovaná ABI telefonu
+     * (v pořadí preference telefonu), jinak univerzální, jinak první APK
+     * (starší vydání s jedním souborem bez přípony architektury).
+     */
+    fun pickApkAsset(
+        apkAssets: List<Triple<String, String, Long>>,
+        supportedAbis: List<String>,
+    ): Triple<String, String, Long>? {
+        for (abi in supportedAbis) {
+            apkAssets.firstOrNull { it.first.contains("-$abi.apk", ignoreCase = true) }
+                ?.let { return it }
+        }
+        return apkAssets.firstOrNull { it.first.contains("-universal.apk", ignoreCase = true) }
+            ?: apkAssets.firstOrNull()
     }
 
     fun isNewer(release: ReleaseInfo, currentVersion: String): Boolean =
